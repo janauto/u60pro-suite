@@ -103,10 +103,11 @@ restore_ap() {
             n=$((n + 1))
         done
     done
-    rm -f "$RUN/interface" "$RUN/ssid" "$RUN/band" "$RUN/lease" "$RUN/wpa.conf" "$RUN/connected"
-    # Keep Mihomo forwarding in sync if running
+    rm -f "$RUN/interface" "$RUN/ssid" "$RUN/band" "$RUN/lease" "$RUN/wpa.conf" "$RUN/connected" "$RUN/link.state" "$RUN/lost_count"
+    # Keep Mihomo outbound sockets cleanly synced back to 5G rmnet_data0 if VPN is running
     if [ -s /var/run/u60pro-mihomo.pid ] && kill -0 "$(cat /var/run/u60pro-mihomo.pid 2>/dev/null)" 2>/dev/null; then
-        sh /data/plugins/mihomo/forwarding.sh sync >/dev/null 2>&1 || true
+        cur_m=$(cat /data/plugins/mihomo/current_mode 2>/dev/null || echo residential)
+        sh /data/plugins/mihomo/ctl.sh start "$cur_m" >/dev/null 2>&1 || sh /data/plugins/mihomo/forwarding.sh sync >/dev/null 2>&1 || true
     fi
 }
 
@@ -325,6 +326,8 @@ connect_saved() {
 
 status_json() {
     conn="false"
+    active="false"
+    wstate="OFF"
     band=""
     ifname=""
     ssid=""
@@ -332,17 +335,27 @@ status_json() {
     gw=""
     dns=""
     sig="0"
-    if [ -f "$RUN/connected" ] && [ -f "$RUN/interface" ]; then
+    if [ -f "$RUN/connected" ] || [ -f "$RUN/rules-owned" ] || [ -s "$RUN/wpa.pid" ]; then
+        active="true"
+    fi
+    if [ -f "$RUN/interface" ]; then
         ifname=$(cat "$RUN/interface" 2>/dev/null || true)
-        if [ -n "$ifname" ] && wpa_cli -p "$RUN/wpa-ctrl" -i "$ifname" status 2>/dev/null | grep -q '^wpa_state=COMPLETED$'; then
-            conn="true"
-            band=$(cat "$RUN/band" 2>/dev/null || echo 5)
-            ssid=$(cat "$RUN/ssid" 2>/dev/null | sed 's/\\/\\\\/g; s/"/\\"/g')
-            ip=$(sed -n '1p' "$RUN/lease" 2>/dev/null || true)
-            gw=$(sed -n '3p' "$RUN/lease" 2>/dev/null || true)
-            dns=$(sed -n '4p' "$RUN/lease" 2>/dev/null || true)
-            sig=$(iw dev "$ifname" link 2>/dev/null | awk '/signal:/ {print int($2); exit}')
-            [ -n "$sig" ] || sig="0"
+        [ -n "$ifname" ] && iw dev "$ifname" info 2>/dev/null | grep -q 'type managed' && active="true"
+    fi
+    if [ "$active" = "true" ]; then
+        band=$(cat "$RUN/band" 2>/dev/null || echo 5)
+        ssid=$(cat "$RUN/ssid" 2>/dev/null | sed 's/\\/\\\\/g; s/"/\\"/g')
+        ip=$(sed -n '1p' "$RUN/lease" 2>/dev/null || true)
+        gw=$(sed -n '3p' "$RUN/lease" 2>/dev/null || true)
+        dns=$(sed -n '4p' "$RUN/lease" 2>/dev/null || true)
+        if [ -n "$ifname" ]; then
+            wstate=$(wpa_cli -p "$RUN/wpa-ctrl" -i "$ifname" status 2>/dev/null | awk -F= '/^wpa_state=/{print $2; exit}')
+            [ -n "$wstate" ] || wstate="DISCONNECTED"
+            if [ "$wstate" = "COMPLETED" ]; then
+                conn="true"
+                sig=$(iw dev "$ifname" link 2>/dev/null | awk '/signal:/ {print int($2); exit}')
+                [ -n "$sig" ] || sig="0"
+            fi
         fi
     fi
     # Build saved profiles JSON array
@@ -359,8 +372,8 @@ status_json() {
         saved="${saved}{\"id\":\"${pid}\",\"band\":${pb},\"ssid\":\"${ps}\"}"
     done
     saved="${saved}]"
-    printf '{"connected":%s,"band":"%s","ifname":"%s","ssid":"%s","ip":"%s","gw":"%s","dns":"%s","signal":%s,"saved":%s}\n' \
-        "$conn" "$band" "$ifname" "$ssid" "$ip" "$gw" "$dns" "$sig" "$saved"
+    printf '{"connected":%s,"active":%s,"wpa_state":"%s","band":"%s","ifname":"%s","ssid":"%s","ip":"%s","gw":"%s","dns":"%s","signal":%s,"saved":%s}\n' \
+        "$conn" "$active" "$wstate" "$band" "$ifname" "$ssid" "$ip" "$gw" "$dns" "$sig" "$saved"
 }
 
 case "${1:-status}" in

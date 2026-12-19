@@ -343,10 +343,11 @@ async function selectNode(name) {
 function toggleAuto() { act(curAutostart ? 'autostart_off' : 'autostart_on'); }
 
 function renderRelay(s) {
-  document.getElementById('rState').textContent = s.connected ? ('📶 ' + s.ssid) : '5G 蜂窝直连';
+  const isAct = !!(s.connected || s.active);
+  document.getElementById('rState').textContent = s.connected ? ('📶 ' + s.ssid) : (s.active ? ('⚠️ ' + (s.ssid || '中继') + ' (失联)') : '5G 蜂窝直连');
   document.getElementById('rIp').textContent = s.connected ? s.ip : '-';
-  document.getElementById('rSig').textContent = s.connected ? (s.signal + ' dBm') : '-';
-  document.getElementById('rDiscWrap').style.display = s.connected ? 'block' : 'none';
+  document.getElementById('rSig').textContent = s.connected ? (s.signal + ' dBm') : (s.active ? '无信号' : '-');
+  document.getElementById('rDiscWrap').style.display = isAct ? 'block' : 'none';
   const card = document.getElementById('savedCard');
   const box = document.getElementById('savedList');
   if (s.saved && s.saved.length) {

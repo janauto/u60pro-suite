@@ -18,7 +18,7 @@
       <a href="act:xv:pass" class="xtab {{XS_VIEW:pass}}">输密码</a>
     </div>
 
-    <!-- TAB 1: Status + Live RF Telemetry + Saved Wi-Fi -->
+    <!-- TAB 1: Status + Prominent One-Tap 5G Switch + Live RF Telemetry + Saved Wi-Fi -->
     <div class="xview {{XS_VIEW:main}}">
       <div class="card {{XS_BUSY}}">
         <div class="xhead">
@@ -27,14 +27,19 @@
           <span class="xsub">{{X_SUBLINE}}</span>
         </div>
         <div class="qbar-bg"><span class="qbar-fill {{X_SIG_CLS}}" style="width:{{X_SIG_PCT}}%"></span></div>
-        <div class="xline">信号强度<span class="r">{{X_SIG}} · {{X_QUAL}}</span></div>
+        <div class="svc-grid svc-secondary" style="margin-top:8px">
+          <a href="{{X_MAIN_ACT}}" class="svc-btn {{X_MAIN_CLS}}">{{X_MAIN_LBL}}</a>
+          <a href="act:xv:scan" class="svc-btn">扫描 / 换Wi-Fi ›</a>
+        </div>
+        <div class="xline" style="margin-top:8px">信号强度<span class="r">{{X_SIG}} · {{X_QUAL}}</span></div>
         <div class="xline">协商速率 (收/发)<span class="r">{{X_RATE}}</span></div>
         <div class="xline">信道 · 频宽 · 功率<span class="r">{{X_CHINFO}}</span></div>
         <div class="xline">本机 / 上游网关<span class="r">{{X_IPGW}}</span></div>
         <div class="xline">科学上网 · 已省卡流<span class="r ok">{{X_VPN_SHORT}} · {{X_SAVED}}</span></div>
-        <div class="svc-grid">
-          <a href="{{X_MAIN_ACT}}" class="svc-btn svc-wide {{X_MAIN_CLS}}">{{X_MAIN_LBL}}</a>
-        </div>
+        <a href="act:x:autofb" class="row">
+          <span class="lab">失联自动切回 5G<span class="st">{{X_FB_DESC}}</span></span>
+          <span class="ctrl"><span class="sw {{X_FB_CLS}}"><span class="sw-track"></span><span class="kn"></span></span></span>
+        </a>
       </div>
 
       <div class="card {{XS_BUSY}}">

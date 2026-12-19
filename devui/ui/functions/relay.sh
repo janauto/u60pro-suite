@@ -163,14 +163,33 @@ emit_status() {
     echo "SAVED=${saved_gb:-0.00} GB"
 
     # 2. Relay connection status + full live RF telemetry
+    # Detect ANY active relay state (connected, weak, or disconnected/stuck!) so the 5G switch button NEVER vanishes!
+    active=0
     conn=0
-    if [ -f "$RUN/connected" ] && [ -f "$RUN/interface" ]; then
-        ifn=$(cat "$RUN/interface" 2>/dev/null || true)
-        if [ -n "$ifn" ] && wpa_cli -p "$RUN/wpa-ctrl" -i "$ifn" status 2>/dev/null | grep -q '^wpa_state=COMPLETED$'; then
+    ifn=$(cat "$RUN/interface" 2>/dev/null || true)
+    if [ -f "$RUN/connected" ] || [ -f "$RUN/rules-owned" ] || [ -s "$RUN/wpa.pid" ]; then
+        active=1
+    elif [ -n "$ifn" ] && iw dev "$ifn" info 2>/dev/null | grep -q 'type managed'; then
+        active=1
+    elif iw dev wlan2 info 2>/dev/null | grep -q 'type managed' || iw dev wlan0 info 2>/dev/null | grep -q 'type managed'; then
+        active=1
+    fi
+
+    if [ ! -f /data/plugins/wifi-relay/no_autofallback ]; then
+        echo "FB_CLS=on"
+        echo "FB_DESC=已开启 · 上游断联 30 秒自动切回 5G 卡"
+    else
+        echo "FB_CLS="
+        echo "FB_DESC=已关闭 · 需手动点上方按钮切回 5G"
+    fi
+
+    if [ "$active" = "1" ]; then
+        ssid=$(cat "$RUN/ssid" 2>/dev/null || echo "外部 Wi-Fi")
+        band=$(cat "$RUN/band" 2>/dev/null || echo 5)
+        link=""
+        [ -n "$ifn" ] && link=$(iw dev "$ifn" link 2>/dev/null || true)
+        if [ -n "$ifn" ] && wpa_cli -p "$RUN/wpa-ctrl" -i "$ifn" status 2>/dev/null | grep -q '^wpa_state=COMPLETED$' && printf '%s\n' "$link" | grep -q '^Connected to'; then
             conn=1
-            ssid=$(cat "$RUN/ssid" 2>/dev/null || echo "已连接")
-            band=$(cat "$RUN/band" 2>/dev/null || echo 5)
-            link=$(iw dev "$ifn" link 2>/dev/null || true)
             info=$(iw dev "$ifn" info 2>/dev/null || true)
             rssi=$(printf '%s\n' "$link" | awk '/signal:/ {print int($2); exit}')
             [ -n "$rssi" ] || rssi=-75
@@ -181,16 +200,16 @@ emit_status() {
             txp=$(printf '%s\n' "$info" | awk '/txpower/ {printf "%.0f", $2; exit}')
             ip=$(cat "$RUN/source-ip" 2>/dev/null || sed -n '1p' "$RUN/lease" 2>/dev/null || echo "-")
             gw=$(sed -n '3p' "$RUN/lease" 2>/dev/null || echo "-")
-            qual="良好"; pct=80; scls="q-relay"
+            qual="良好"; pct=80; scls="q-relay"; st_txt="中继中"; st_cls="ok"
             if [ "$rssi" -ge -55 ]; then qual="极好"; pct=100; scls="q-relay"
             elif [ "$rssi" -ge -65 ]; then qual="良好"; pct=82; scls="q-relay"
             elif [ "$rssi" -ge -74 ]; then qual="一般"; pct=58; scls="q-warn"
-            elif [ "$rssi" -ge -82 ]; then qual="较弱"; pct=32; scls="q-bad"
-            else qual="极弱"; pct=15; scls="q-bad"; fi
+            elif [ "$rssi" -ge -82 ]; then qual="较弱"; pct=32; scls="q-bad"; st_txt="信号弱"; st_cls="warn"
+            else qual="极弱"; pct=12; scls="q-bad"; st_txt="信号极弱"; st_cls="bad"; fi
 
-            echo "STATE=中继中"; echo "STATECLASS=ok"
+            echo "STATE=$st_txt"; echo "STATECLASS=$st_cls"
             echo "HEADLINE=$ssid"
-            if [ "$band" = "5" ]; then echo "SUBLINE=5GHz 无线中继 · 无限免卡流"; else echo "SUBLINE=2.4GHz 无线中继 · 无限免卡流"; fi
+            if [ "$band" = "5" ]; then echo "SUBLINE=5GHz 无线中继 · 点下方可随时切回 5G"; else echo "SUBLINE=2.4GHz 无线中继 · 点下方可随时切回 5G"; fi
             echo "IP=$ip"
             echo "SIG=${rssi} dBm"
             echo "QUAL=$qual"
@@ -199,15 +218,21 @@ emit_status() {
             echo "RATE=↓${rxr:-0}M / ↑${txr:-0}M"
             echo "CHINFO=CH${ch:-?} · ${wd:-20M} · ${txp:-0}dBm"
             echo "IPGW=${ip} → ${gw}"
-            echo "MAIN_ACT=act:x:stop"; echo "MAIN_CLS=svc-danger"; echo "MAIN_LBL=断开中继（切回 5G 卡）"
+            echo "MAIN_ACT=act:x:stop"; echo "MAIN_CLS=svc-danger"; echo "MAIN_LBL=切回 5G 模式"
+        else
+            echo "STATE=信号已断"; echo "STATECLASS=bad"
+            echo "HEADLINE=$ssid (失联)"
+            echo "SUBLINE=上游信号归零/重连中 · 点下方立即切回 5G"
+            echo "IP=-"; echo "SIG=无信号"; echo "QUAL=已断联"; echo "SIG_PCT=0"; echo "SIG_CLS=q-bad"
+            echo "RATE=0M / 0M"; echo "CHINFO=-"; echo "IPGW=-"
+            echo "MAIN_ACT=act:x:stop"; echo "MAIN_CLS=svc-danger"; echo "MAIN_LBL=立即切回 5G"
         fi
-    fi
-    if [ "$conn" = 0 ]; then
-        echo "STATE=未开启"; echo "STATECLASS=muted"
+    else
+        echo "STATE=5G 模式"; echo "STATECLASS=ok"
         echo "HEADLINE=5G 蜂窝直连"; echo "SUBLINE=双频 Wi-Fi 7 热点全开"
-        echo "IP=-"; echo "SIG=-"; echo "QUAL=未连接"; echo "SIG_PCT=0"; echo "SIG_CLS=q-ok"
+        echo "IP=-"; echo "SIG=-"; echo "QUAL=未中继"; echo "SIG_PCT=0"; echo "SIG_CLS=q-ok"
         echo "RATE=-"; echo "CHINFO=-"; echo "IPGW=-"
-        echo "MAIN_ACT=act:xv:scan"; echo "MAIN_CLS=svc-primary"; echo "MAIN_LBL=扫描并连接周边 Wi-Fi ›"
+        echo "MAIN_ACT=act:x:stop"; echo "MAIN_CLS=svc-primary"; echo "MAIN_LBL=当前已为 5G"
     fi
 
     # 3. Saved profiles
@@ -386,7 +411,16 @@ case "${1:-status}" in
         ;;
     stop)
         sh "$RELAY" disconnect >/dev/null 2>&1 || true
-        echo "已断开中继，恢复双频热点与 5G 卡"
+        echo "已切回 5G 模式，双频热点已恢复"
+        ;;
+    autofb)
+        if [ -f /data/plugins/wifi-relay/no_autofallback ]; then
+            rm -f /data/plugins/wifi-relay/no_autofallback
+            echo "已开启失联自动切回 5G（断联 30 秒自动恢复）"
+        else
+            touch /data/plugins/wifi-relay/no_autofallback
+            echo "已关闭失联自动切回 5G（仅手动切换）"
+        fi
         ;;
     conn:*)
         id="${1#conn:}"

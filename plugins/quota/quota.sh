@@ -241,14 +241,41 @@ check_alerts_and_cutoff() {
 }
 
 # Collect live Wi-Fi Relay RF telemetry into /tmp/u60-relay/link.state (for DevUI C + relay.html)
+# Also auto-falls back to 5G cellular if upstream Wi-Fi link stays lost for ~30s (unless disabled).
 update_relay_rf() {
     if [ ! -f /tmp/u60-relay/connected ] || [ ! -f /tmp/u60-relay/interface ]; then
-        rm -f "$RELAY_LINK"
+        rm -f "$RELAY_LINK" /tmp/u60-relay/lost_count
         return 0
     fi
     rif=$(cat /tmp/u60-relay/interface 2>/dev/null || true)
     [ -n "$rif" ] || return 0
     link=$(iw dev "$rif" link 2>/dev/null || true)
+    if ! wpa_cli -p /tmp/u60-relay/wpa-ctrl -i "$rif" status 2>/dev/null | grep -q '^wpa_state=COMPLETED$' || ! printf '%s\n' "$link" | grep -q '^Connected to'; then
+        lc=$(cat /tmp/u60-relay/lost_count 2>/dev/null || echo 0)
+        lc=$((lc + 1))
+        echo "$lc" > /tmp/u60-relay/lost_count
+        cat > "$RELAY_LINK.tmp" <<EOF
+RSSI=-99
+QUAL=已断联
+PCT=0
+RX_MBPS=0
+TX_MBPS=0
+CH=0
+FREQ=0
+WIDTH=-
+TXPOWER=0
+BSSID=-
+IP=-
+GW=-
+BAND=$(cat /tmp/u60-relay/band 2>/dev/null || echo 5)
+EOF
+        mv -f "$RELAY_LINK.tmp" "$RELAY_LINK"
+        if [ "$lc" -ge 3 ] && [ ! -f /data/plugins/wifi-relay/no_autofallback ] && [ ! -d /tmp/u60-relay/lock ]; then
+            sh /data/plugins/wifi-relay/relay.sh disconnect >/dev/null 2>&1 &
+        fi
+        return 0
+    fi
+    rm -f /tmp/u60-relay/lost_count
     info=$(iw dev "$rif" info 2>/dev/null || true)
     rssi=$(printf '%s\n' "$link" | awk '/signal:/ {print int($2); exit}')
     [ -n "$rssi" ] || rssi=-75
