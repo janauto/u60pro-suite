@@ -7280,19 +7280,22 @@ static void live_stop(void)
 
 static void sheet_slide(drm_disp_t *d, const uint16_t *over, const uint16_t *under, int from_top, int opening)
 {
-    const int H = d->height;
+    const int H = d->height, TOP = 28, CH = H - TOP;
     if (d->width * H > 320 * 480) return;
     uint32_t t0 = millis();
     for (;;) {
         /* as many frames as the panel takes in SHEET_SLIDE_MS, eased out */
         float t = (float)(millis() - t0) / SHEET_SLIDE_MS;
         if (t > 1.f) t = 1.f;
-        int vis = (int)(H * (1.f - (1.f - t) * (1.f - t) * (1.f - t)) + .5f);
-        if (!opening) vis = H - vis;                          /* visible rows of `over` */
-        for (int r = 0; r < H; r++) {
-            int in_over = from_top ? r < vis : r >= H - vis;
+        int vis = (int)(CH * (1.f - (1.f - t) * (1.f - t) * (1.f - t)) + .5f);
+        if (!opening) vis = CH - vis;                         /* visible content rows of `over` */
+        if (vis < 0) vis = 0; else if (vis > CH) vis = CH;
+        for (int r = 0; r < TOP; r++)
+            slide_row(d, under, r, r, &g_next[(size_t)r * d->width]);
+        for (int r = TOP; r < H; r++) {
+            int in_over = from_top ? r < TOP + vis : r >= H - vis;
             uint16_t *row = &g_next[(size_t)r * d->width];
-            if (in_over) slide_row(d, over, from_top ? r + H - vis : r - (H - vis), r, row);
+            if (in_over) slide_row(d, over, from_top ? r + (CH - vis) : r - (CH - vis), r, row);
             else         slide_row(d, under, r, r, row);
         }
         next_show(d, 0, H - 1);
@@ -7337,11 +7340,14 @@ static int sheet_edge_pull(drm_disp_t *d, int dy, int maxs)
     if ((dy < 0 ? -dy : dy) < EDGE_PULL_PX || !sheet_pull_target(dy > 0 ? 1 : -1, maxs, &which, &closing))
         return 0;
 
+    g_render_quiet = 1;                           /* refresh current frame so g_slide_a always has a valid bg log */
+    invalidate_render_html_cache();
+    render(d, active_page_path());
     sheet_snapshot(d, g_slide_a);                 /* frame on screen now */
-    g_render_quiet = 1;                           /* the next frame only feeds the slide */
     if (closing) {
         int was = g_sheet;
         subpage_close();
+        invalidate_render_html_cache();
         render(d, active_page_path());
         sheet_snapshot(d, g_slide_b);             /* page underneath */
         g_render_quiet = 0;
@@ -7349,11 +7355,14 @@ static int sheet_edge_pull(drm_disp_t *d, int dy, int maxs)
     } else {
         if (!subpage_open(which == SHEET_CONTROL ? "control.html" : "sms.html")) { g_render_quiet = 0; return 0; }
         g_sheet = which;
+        invalidate_render_html_cache();
         render(d, active_page_path());
         sheet_snapshot(d, g_slide_b);             /* the sheet */
         g_render_quiet = 0;
         sheet_slide(d, g_slide_b, g_slide_a, which == SHEET_CONTROL, 1);
     }
+    invalidate_render_html_cache();
+    render(d, active_page_path());
     maybe_dump_fb(d);                             /* the slide ends on the rendered frame */
     return 1;
 }
@@ -7368,25 +7377,29 @@ static struct {
     int dir;        /* finger direction: +1 down, -1 up */
 } g_pull;
 
-/* Rows of the moving sheet on screen for a finger travel of dy. */
+/* Content rows of the moving sheet on screen (below pinned 28px statusbar) for a finger travel of dy. */
 static int sheet_pull_vis(int H, int dy)
 {
+    int ch = H - 28;
     int travel = g_pull.dir > 0 ? dy : -dy;
     if (travel < 0) travel = 0;
-    if (travel > H) travel = H;
-    return g_pull.closing ? H - travel : travel;
+    if (travel > ch) travel = ch;
+    return g_pull.closing ? ch - travel : travel;
 }
 
 static void sheet_pull_draw(drm_disp_t *d, int vis)
 {
-    const int H = d->height;
+    const int H = d->height, TOP = 28, CH = H - TOP;
     const uint16_t *over = g_pull.closing ? g_slide_a : g_slide_b;
     const uint16_t *under = g_pull.closing ? g_slide_b : g_slide_a;
     if (d->width * H > 320 * 480) return;
-    for (int r = 0; r < H; r++) {
-        int in_over = g_pull.from_top ? r < vis : r >= H - vis;
+    if (vis < 0) vis = 0; else if (vis > CH) vis = CH;
+    for (int r = 0; r < TOP; r++)
+        slide_row(d, under, r, r, &g_next[(size_t)r * d->width]);
+    for (int r = TOP; r < H; r++) {
+        int in_over = g_pull.from_top ? r < TOP + vis : r >= H - vis;
         uint16_t *row = &g_next[(size_t)r * d->width];
-        if (in_over) slide_row(d, over, g_pull.from_top ? r + H - vis : r - (H - vis), r, row);
+        if (in_over) slide_row(d, over, g_pull.from_top ? r + (CH - vis) : r - (CH - vis), r, row);
         else         slide_row(d, under, r, r, row);
     }
     next_show(d, 0, H - 1);
@@ -7398,7 +7411,7 @@ static void sheet_pull_draw(drm_disp_t *d, int vis)
  * close this way. */
 static int sheet_pull_begin(drm_disp_t *d, int dir, int maxs)
 {
-    const int H = d->height;
+    const int CH = d->height - 28;
     int which, closing;
     char sub[sizeof g_subpage], sub_path[sizeof g_subpage_path];
     int sheet = g_sheet, scroll = g_scroll;
@@ -7407,8 +7420,10 @@ static int sheet_pull_begin(drm_disp_t *d, int dir, int maxs)
 
     snprintf(sub, sizeof sub, "%s", g_subpage);
     snprintf(sub_path, sizeof sub_path, "%s", g_subpage_path);
-    sheet_snapshot(d, g_slide_a);
     g_render_quiet = 1;
+    invalidate_render_html_cache();
+    render(d, active_page_path());                /* ensure g_slide_a always has a fresh bg log even after scroll */
+    sheet_snapshot(d, g_slide_a);
     g_pull.dir = dir > 0 ? 1 : -1;
     if (closing) {
         g_pull.from_top = g_sheet == SHEET_CONTROL;   /* it leaves the way it came */
@@ -7418,6 +7433,7 @@ static int sheet_pull_begin(drm_disp_t *d, int dir, int maxs)
         if (!subpage_open(which == SHEET_CONTROL ? "control.html" : "sms.html")) { g_render_quiet = 0; return 0; }
         g_sheet = which;
     }
+    invalidate_render_html_cache();
     render(d, active_page_path());
     sheet_snapshot(d, g_slide_b);
     g_render_quiet = 0;
@@ -7431,7 +7447,7 @@ static int sheet_pull_begin(drm_disp_t *d, int dir, int maxs)
     g_pull.active = 1;
     g_pull.which = which;
     g_pull.closing = closing;
-    g_pull.vis = closing ? H : 0;
+    g_pull.vis = closing ? CH : 0;
     return 1;
 }
 
@@ -7444,12 +7460,12 @@ static void sheet_pull_move(drm_disp_t *d, int dy)
  * springs back; either way from where the finger left it. */
 static void sheet_pull_end(drm_disp_t *d, int dy)
 {
-    const int H = d->height;
+    const int CH = d->height - 28;
     int travel = g_pull.dir > 0 ? dy : -dy;
     int commit = travel >= EDGE_PULL_PX;
     int from = g_pull.vis;
-    int to = commit != g_pull.closing ? H : 0;
-    int ms = SHEET_SLIDE_MS * abs(to - from) / H;
+    int to = commit != g_pull.closing ? CH : 0;
+    int ms = SHEET_SLIDE_MS * abs(to - from) / CH;
     uint32_t t0 = millis();
 
     if (!g_pull.active) return;
@@ -7462,11 +7478,12 @@ static void sheet_pull_end(drm_disp_t *d, int dy)
         if (t >= 1.f) break;
     }
     g_pull.active = 0;
-    if (!commit) return;
-    if (g_pull.closing) {
-        subpage_close();
-    } else if (subpage_open(g_pull.which == SHEET_CONTROL ? "control.html" : "sms.html")) {
-        g_sheet = g_pull.which;
+    if (commit) {
+        if (g_pull.closing) {
+            subpage_close();
+        } else if (subpage_open(g_pull.which == SHEET_CONTROL ? "control.html" : "sms.html")) {
+            g_sheet = g_pull.which;
+        }
     }
     invalidate_render_html_cache();
     render(d, active_page_path());
