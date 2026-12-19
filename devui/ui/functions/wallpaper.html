@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <link rel="stylesheet" href="style.css">
+  <title>主题壁纸市场</title>
+  <meta name="devui-desc" content="实图预览列表 · 锁屏/桌面独立设置">
+  <meta name="devui-icon" content="画">
+  <meta name="devui-tint" content="teal">
+  <meta name="devui-requires" content="/data/plugins/u60pro-devui/wallpapers">
+</head>
+<body>
+  {{XS_STATECSS}}
+  <div class="xneed-{{XS_API}}">
+    <div class="xtabs">
+      <a href="act:xv:main" class="xtab {{XS_VIEW:main}}">主题商店</a>
+      <a href="act:xv:style" class="xtab {{XS_VIEW:style}}">通透融合</a>
+    </div>
+
+    <!-- TAB 1: Scrollable Phone-Style Theme Store with Live Photo Previews -->
+    <div class="xview {{XS_VIEW:main}}">
+      <div class="card {{XS_BUSY}}">
+        <div class="xhead">
+          <span class="xstate r {{X_STATECLASS}}">{{X_SCOPE_LBL}}</span>
+          <span class="xbig">{{X_HEADLINE}}</span>
+          <span class="xsub">锁屏：{{X_LOCK_NAME}} · 桌面：{{X_HOME_NAME}}</span>
+        </div>
+        <div class="title" style="margin-top:6px">选择生效范围（选好后点下方缩略图即用）</div>
+        <div class="qchips">
+          <a href="act:x:tgt:both" class="qchip {{X_TB}}">锁屏+桌面</a>
+          <a href="act:x:tgt:lock" class="qchip {{X_TL}}">仅锁屏</a>
+          <a href="act:x:tgt:home" class="qchip {{X_TH}}">仅桌面</a>
+        </div>
+      </div>
+
+      <div class="card {{XS_BUSY}}">
+        <div class="title">相片主题列表 ({{X_TOTAL}} 张)<span class="r muted">上下滑动预览</span></div>
+        <div class="svc-log">{{XS_LOG}}</div>
+        <div class="wplist">{{X_WP_HTML}}</div>
+        <div class="svc-grid" style="margin-top:10px">
+          <a href="act:x:wpoff" class="svc-btn svc-wide">关闭当前目标壁纸（纯净双色）</a>
+        </div>
+        <div class="xnote">在 192.168.0.1:9092/extras.html 可添加更多自己的相片，添加后会直接出现在此列表（平时零后台占用）</div>
+      </div>
+    </div>
+
+    <!-- TAB 2: Airy Seamless Blend Controls -->
+    <div class="xview {{XS_VIEW:style}}">
+      <div class="card {{XS_BUSY}}">
+        <div class="xhead">
+          <span class="xstate r ok">{{X_TINT_NAME}}</span>
+          <span class="xbig">背景通透融合</span>
+          <span class="xsub">透明 {{X_GLASS}}% · 模糊 {{X_BLUR}}% · 暗化 {{X_DIM}}%</span>
+        </div>
+        <div class="title" style="margin-top:6px">一键融合预设</div>
+        <div class="qchips">
+          <a href="act:x:gseam" class="qchip {{X_GS}}">高透融合</a>
+          <a href="act:x:gclear" class="qchip {{X_GC}}">通透原画</a>
+          <a href="act:x:gfrost" class="qchip {{X_GF}}">极柔磨砂</a>
+          <a href="act:x:gdark" class="qchip {{X_GD}}">深邃护眼</a>
+        </div>
+        <div class="svc-grid" style="margin-top:8px">
+          <a href="act:sub:glass.html" class="svc-btn svc-wide svc-primary">精细滑条调节透明 / 模糊 / 底色 ›</a>
+        </div>
+        <div class="xnote">「高透融合」会自动提取相片主色调与超薄柔雾毛玻璃结合，让主题相片清晰呈现又不挡文字。</div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="UTF-8"><link rel="stylesheet" href="style.css"></head>
+<body class="{{THEME}} lp-body {{UPLINK_CLASS}}">
+  {{STATUSBAR}}
+
+  <!-- iPhone 4 Translucent Top Clock Header -->
+  <div class="lp-head {{UPLINK_CLASS}}">
+    <div class="lp-clock">{{TIME}}</div>
+    <div class="lp-date">{{DATE}}</div>
+    <div class="lp-mode-wrap">
+      <span class="lp-mode-pill {{UPLINK_CLASS}}">{{UPLINK_TAG}}</span>
+    </div>
+  </div>
+
+  <!-- iPhone 4 Live Telemetry Notification Cards -->
+  <div class="lp-stack">
+    <!-- Notification 1: Real-time Speed & Traffic Quota -->
+    <div class="lp-card {{UPLINK_CLASS}}">
+      <table class="lp-tbl"><tr>
+        <td class="lp-ic-td"><span class="lp-ic ic-data" id="lock-ic-data"></span></td>
+        <td class="lp-main-td">
+          <div class="lp-row1">
+            <span class="lp-app">{{SPD_TITLE}}</span>
+            <span class="lp-tag {{UPLINK_CLASS}}">{{UPLINK_QUOTA_NOTE}}</span>
+          </div>
+          <div class="lp-speed">
+            <span class="lp-dn">↓ {{RXSPEED}}</span>
+            <span class="lp-up">↑ {{TXSPEED}}</span>
+          </div>
+          <div class="lp-sub">{{QUOTA_LINE}} · 运行 {{UPSHORT}}</div>
+        </td>
+      </tr></table>
+    </div>
+
+    <!-- Notification 2: Uplink Mode (Wi-Fi Relay Unlimited vs 5G Cellular Metered) -->
+    <div class="lp-card {{UPLINK_CLASS}}">
+      <table class="lp-tbl"><tr>
+        <td class="lp-ic-td"><span class="lp-ic ic-net {{UPLINK_CLASS}}" id="lock-ic-uplink"></span></td>
+        <td class="lp-main-td">
+          <div class="lp-row1">
+            <span class="lp-app">{{UPLINK_MODE}}</span>
+            <span class="lp-tag {{UPLINK_CLASS}}">{{UPLINK_BADGE}}</span>
+          </div>
+          <div class="lp-title">{{UPLINK_TITLE}}</div>
+          <div class="lp-sub">{{UPLINK_SUB}}</div>
+        </td>
+      </tr></table>
+    </div>
+
+    <!-- Notification 3: VPN & Device Status -->
+    <div class="lp-card">
+      <table class="lp-tbl"><tr>
+        <td class="lp-ic-td"><span class="lp-ic ic-vpn {{VPN_CLASS}}" id="lock-ic-vpn"></span></td>
+        <td class="lp-main-td">
+          <div class="lp-row1">
+            <span class="lp-app">科学上网 · {{VPN_BADGE}}</span>
+            <span class="lp-meta">{{CLIENTS}} 台 · {{BAT}}%</span>
+          </div>
+          <div class="lp-sub">{{VPN_TILE_SUB}} · {{CELL_SUMMARY}}</div>
+        </td>
+      </tr></table>
+    </div>
+  </div>
+</body>
+</html>

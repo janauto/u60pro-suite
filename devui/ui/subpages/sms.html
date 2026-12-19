@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="UTF-8"><link rel="stylesheet" href="style.css"></head>
+<body class="{{THEME}} {{SHEETCLASS}}">
+  {{STATUSBAR}}
+  <!-- pulled out as a sheet: no back button, the reverse pull closes it;
+       opened from a page (act:sub): the back button returns -->
+  <div class="subtop">
+    <a href="act:backfunc" class="subback">返回</a>
+    <span class="subname">短信</span>
+  </div>
+
+  <div class="card">
+    <div class="title">短信 ({{SMSCOUNT}})<a href="act:smsclearall" class="r smsclr {{SMSCLR_CLS}}">{{SMSCLR_LBL}}</a></div>
+    {{SMSLIST}}
+  </div>
+
+  <div class="sheet-hint">下拉收起</div>
+  <div class="pgpad"></div>
+</body>
+</html>

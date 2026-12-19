@@ -1,0 +1,1230 @@
+/* Shared styles for /data/plugins/zwrt-devui/ui. 320x480, litehtml (no grid/JS/animation).
+   The look follows the U30 Pro screen UI: light text on a dark navy page with a soft
+   glow, translucent cards, and two accent colours per theme.
+   <body class="{{THEME}}"> is "dark" plus one of th-ocean | th-aurora | th-sunset | th-violet.
+
+   Palette   text #F2F6FA   dim #93A4B8   faint #56677A
+             ok #4ADE80     warn #FBBF24  bad #F87171
+   Accents   ocean  #38D0FF / #FF7AC8    aurora #4ADE80 / #FFC857
+             sunset #FF9F43 / #6C8CFF    violet #A78BFA / #2DD4BF
+   The status bar is drawn natively in #070C15, the edge colour of the page glow.
+
+   Wallpaper and glass: with a wallpaper set in the plugin, <body> also carries
+   "wp" and url(wallpaper) paints it. url(glass) as a background makes a box
+   liquid glass (the wallpaper or page under it, blurred, tinted to the
+   plugin's transparency, with a lit rim); its border stays transparent. */
+
+html, body { margin: 0; padding: 0; }
+body {
+  width: 320px; min-height: 480px; position: relative;
+  font-family: sans-serif; font-size: 13px; color: #f2f6fa;
+  background: #070c15;
+}
+body.th-ocean  { background: radial-gradient(circle at 50% 200px, #19344c 0%, #0c1626 55%, #070c15 80%); }
+body.th-aurora { background: radial-gradient(circle at 50% 200px, #1a353f 0%, #0c1722 55%, #070c15 80%); }
+body.th-sunset { background: radial-gradient(circle at 50% 200px, #2d2f39 0%, #121521 55%, #070c15 80%); }
+body.th-violet { background: radial-gradient(circle at 50% 200px, #242d4c 0%, #0f1427 55%, #070c15 80%); }
+body.wp { background: #070c15 url(wallpaper); }
+.wp .sbar { background: transparent; }
+/* over a wallpaper, text that would sit on it bare gets glass under it */
+.wp .home-ring { background: url(glass-thin); border-radius: 134px; }
+.wp .home-foot .hf { padding: 1px 10px; border-radius: 12px; background: url(glass); }
+.wp .ccl { display: inline-block; margin-top: 5px; padding: 0 7px; height: 16px; line-height: 16px;
+           border-radius: 8px; background: url(glass); }
+.modal.wp { background: url(glass); border-color: transparent; }
+.wp .custom-page > p.note { padding: 7px 10px; border-radius: 12px; background: url(glass-thin); }
+
+/* ---- accents: filled controls (dark text on the accent) ---- */
+.th-ocean  .seg-on, .th-ocean  .aoff-on, .th-ocean  .bchip-on, .th-ocean  .mbtn2, .th-ocean  .stsegc.on, .th-ocean  .stbtn { background: #38d0ff; border-color: #38d0ff; color: #0b1220; }
+.th-aurora .seg-on, .th-aurora .aoff-on, .th-aurora .bchip-on, .th-aurora .mbtn2, .th-aurora .stsegc.on, .th-aurora .stbtn { background: #4ade80; border-color: #4ade80; color: #0b1220; }
+.th-sunset .seg-on, .th-sunset .aoff-on, .th-sunset .bchip-on, .th-sunset .mbtn2, .th-sunset .stsegc.on, .th-sunset .stbtn { background: #ff9f43; border-color: #ff9f43; color: #0b1220; }
+.th-violet .seg-on, .th-violet .aoff-on, .th-violet .bchip-on, .th-violet .mbtn2, .th-violet .stsegc.on, .th-violet .stbtn { background: #a78bfa; border-color: #a78bfa; color: #0b1220; }
+/* accent text */
+.th-ocean  .acc, .th-ocean  .sms.un .smsn, .th-ocean  .l1d, .th-ocean  .func-ic { color: #38d0ff; }
+.th-aurora .acc, .th-aurora .sms.un .smsn, .th-aurora .l1d, .th-aurora .func-ic { color: #4ade80; }
+.th-sunset .acc, .th-sunset .sms.un .smsn, .th-sunset .l1d, .th-sunset .func-ic { color: #ff9f43; }
+.th-violet .acc, .th-violet .sms.un .smsn, .th-violet .l1d, .th-violet .func-ic { color: #a78bfa; }
+.th-ocean  .acc2, .th-ocean  .l2d { color: #ff7ac8; }
+.th-aurora .acc2, .th-aurora .l2d { color: #ffc857; }
+.th-sunset .acc2, .th-sunset .l2d { color: #6c8cff; }
+.th-violet .acc2, .th-violet .l2d { color: #2dd4bf; }
+/* accent fills */
+.th-ocean  .slider .sfill, .th-ocean  .dots .dot.on, .th-ocean  .pin-slots .dot { background: #38d0ff; }
+.th-aurora .slider .sfill, .th-aurora .dots .dot.on, .th-aurora .pin-slots .dot { background: #4ade80; }
+.th-sunset .slider .sfill, .th-sunset .dots .dot.on, .th-sunset .pin-slots .dot { background: #ff9f43; }
+.th-violet .slider .sfill, .th-violet .dots .dot.on, .th-violet .pin-slots .dot { background: #a78bfa; }
+/* generation chip: 5G family in the second accent, 4G/LTE in the first */
+.th-ocean  .chip.g5ga, .th-ocean  .chip.g5p, .th-ocean  .chip.g5, .th-ocean  .gen.g5ga, .th-ocean  .gen.g5p, .th-ocean  .gen.g5 { background: #ff7ac8; }
+.th-aurora .chip.g5ga, .th-aurora .chip.g5p, .th-aurora .chip.g5, .th-aurora .gen.g5ga, .th-aurora .gen.g5p, .th-aurora .gen.g5 { background: #ffc857; }
+.th-sunset .chip.g5ga, .th-sunset .chip.g5p, .th-sunset .chip.g5, .th-sunset .gen.g5ga, .th-sunset .gen.g5p, .th-sunset .gen.g5 { background: #6c8cff; }
+.th-violet .chip.g5ga, .th-violet .chip.g5p, .th-violet .chip.g5, .th-violet .gen.g5ga, .th-violet .gen.g5p, .th-violet .gen.g5 { background: #2dd4bf; }
+.th-ocean  .chip.g4, .th-ocean  .chip.glte, .th-ocean  .gen.g4, .th-ocean  .gen.glte { background: #38d0ff; }
+.th-aurora .chip.g4, .th-aurora .chip.glte, .th-aurora .gen.g4, .th-aurora .gen.glte { background: #4ade80; }
+.th-sunset .chip.g4, .th-sunset .chip.glte, .th-sunset .gen.g4, .th-sunset .gen.glte { background: #ff9f43; }
+.th-violet .chip.g4, .th-violet .chip.glte, .th-violet .gen.g4, .th-violet .gen.glte { background: #a78bfa; }
+
+/* ---- status bar: drawn natively over this 26px slot ---- */
+.sbar { height: 26px; line-height: 26px; padding: 0 5px 0 8px; overflow: hidden; font-size: 13px; background: #070c15; }
+.sbar .clk { font-size: 15px; font-weight: 800; }
+.sbar .r { float: right; height: 26px; line-height: 26px; text-align: right; white-space: nowrap; }
+.spd { display: inline-block; height: 17px; line-height: 17px; margin-right: 7px; font-size: 11px; font-weight: 700; color: #93a4b8; vertical-align: middle; }
+.gt { display: inline-block; width: 15px; height: 17px; line-height: 9px; font-size: 9px; font-weight: 800; vertical-align: top; text-align: left; }
+
+/* generation badge / chip */
+.gen, .chip { display: inline-block; font-size: 12px; font-weight: 800; padding: 1px 8px;
+              border-radius: 10px; color: #0b1220; background: #56677a; }
+/* Where a box sets both height and line-height, line-height is chosen so
+   line-height minus the text box (font line height: 13px -> 15, 14px -> 16,
+   16px -> 19, 26px -> 31) is even: an odd leading rounds the text a pixel low. */
+.chip { height: 20px; line-height: 19px; padding: 0 9px; vertical-align: middle; }
+
+/* battery icon (custom templates) */
+.bw { display: inline-block; height: 17px; line-height: 17px; vertical-align: middle; white-space: nowrap; font-size: 0; margin-left: 7px; }
+.batt { display: inline-block; width: 40px; height: 15px; line-height: 15px; text-align: center;
+        border: 1px solid #f2f6fa; border-radius: 3px; vertical-align: middle;
+        overflow: hidden; font-size: 9px; font-weight: 800; background: #f2f6fa; color: #0b1220; }
+.batt.chg { background: #4ade80; color: #0b1220; }
+.batt.low { background: #f87171; color: #ffffff; }
+.tip { display: inline-block; width: 2px; height: 7px; border-radius: 0 2px 2px 0;
+       background: #f2f6fa; vertical-align: middle; }
+
+/* ---- cards: translucent glass ---- */
+.card { margin: 8px 10px 0; border-radius: 16px; padding: 9px 12px; overflow: hidden;
+        background: url(glass); border: 1px solid transparent; }
+.card.hsrmode { border-color: rgba(167,139,250,0.55); box-shadow: inset 3px 0 0 #a78bfa;
+                background: linear-gradient(145deg, rgba(139,92,246,0.30), rgba(76,29,149,0.18)); }
+.card.hsrmode .title { color: #f5f3ff; }
+.hsrmode-note { margin-top: 2px; margin-bottom: 4px; font-size: 11px; line-height: 14px; letter-spacing: 1px; color: #c4b5fd; }
+.title { font-size: 15px; font-weight: 700; overflow: hidden; }
+.title .sub { font-size: 12px; font-weight: 400; color: #93a4b8; margin-left: 6px; }
+.ok { color: #4ade80; }
+.r { float: right; }
+.sec { color: #93a4b8; font-size: 11px; padding: 6px 0 3px; letter-spacing: 1px; }
+
+table { width: 100%; border-collapse: collapse; }
+td { padding: 3px 0; vertical-align: middle; font-size: 13px; }
+td.kv-l { width: 96px; color: #93a4b8; white-space: nowrap; }
+.val { text-align: right; }
+.sigtab { table-layout: fixed; }
+.sigtab td.kv-l { width: 88px; }
+.sigtab .val { width: 178px; white-space: normal; overflow: hidden;
+               word-wrap: break-word; overflow-wrap: break-word; word-break: break-all; }
+.sigtab .val.sm { font-size: 12px; line-height: 1.25; }
+a.rev { text-decoration: none; font-size: 12px; padding: 1px 9px; border-radius: 10px;
+        background: rgba(255,255,255,0.10); color: #f2f6fa; }
+a.rev.r { float: right; }
+
+/* status-bar style signal badge (custom templates) */
+.sig { display: inline-block; width: 43px; height: 17px; position: relative; vertical-align: middle; line-height: 17px; }
+.sig .gt { position: absolute; left: 0; top: 2px; width: 16px; height: 9px; line-height: 9px; }
+.sbars { display: block; position: absolute; right: 0; bottom: 0; width: 27px; height: 17px; text-align: right; }
+.sig i { display: inline-block; width: 4px; margin-left: 1px; vertical-align: bottom;
+         background: #56677a; border-radius: 4px 4px 1px 1px; }
+.sig i.on { background: #f2f6fa; }
+
+/* ---- home page (00-home.html): clock inside the battery ring ---- */
+.home-ring { position: relative; width: 268px; height: 268px; margin: 14px auto 0; text-align: center; }
+.home-time { padding-top: 54px; font-size: 66px; line-height: 70px; font-weight: 700; letter-spacing: 1px; }
+.home-date { font-size: 15px; color: #93a4b8; margin-top: 2px; }
+.home-net { margin-top: 12px; font-size: 0; white-space: nowrap; }
+.home-net .chip { font-size: 13px; margin-right: 7px; }
+.ico-bars { display: inline-block; width: 20px; height: 17px; margin-right: 6px; vertical-align: middle; }
+.home-oper { display: inline-block; font-size: 15px; vertical-align: middle; }
+.home-rate { margin-top: 10px; font-size: 0; white-space: nowrap; }
+.home-rate .hr { display: inline-block; margin: 0 8px; font-size: 16px; font-weight: 700; vertical-align: middle; }
+.home-rate .ar { font-size: 14px; margin-right: 3px; }
+.home-foot { margin-top: 16px; text-align: center; font-size: 0; white-space: nowrap; }
+.home-foot .hf { display: inline-block; margin: 0 9px; font-size: 15px; vertical-align: middle; }
+.ico-wifi { display: inline-block; width: 22px; height: 14px; margin-right: 5px; vertical-align: middle; }
+.ico-bolt { display: inline-block; width: 9px; height: 13px; margin-left: 5px; vertical-align: middle; }
+.home-facts { margin: 16px 10px 0; font-size: 0; text-align: center; }
+.home-fact { display: inline-block; box-sizing: border-box; width: 145px; margin: 0 2px; padding: 8px 4px; vertical-align: top;
+             white-space: nowrap; overflow: hidden;
+             border-radius: 14px; background: url(glass); border: 1px solid transparent; }
+.home-fact .fk { display: block; font-size: 11px; color: #93a4b8; }
+.home-fact .fv { display: block; margin-top: 2px; font-size: 13px; font-weight: 700; }
+
+/* ---- signal page: two gauges, native arcs into the boxes ---- */
+.gauges { font-size: 0; text-align: center; padding: 6px 4px 2px; }
+.gauge { display: inline-block; width: 138px; height: 128px; vertical-align: top; }
+.gauge.sm { height: 106px; }      /* two rows (NSA / EN-DC) */
+
+/* qci / ambr (signal card, top-right) */
+.qa { float: right; text-align: right; font-size: 11px; line-height: 1.5; color: #93a4b8; }
+.qa b { color: #f2f6fa; font-weight: 700; }
+
+/* per-carrier card */
+.ccd { padding: 8px 2px 6px; overflow: hidden; border-top: 1px solid rgba(255,255,255,0.07); }
+.ccd.hsrhint { margin: 6px -5px 3px; padding: 8px 7px 7px; border-radius: 12px; overflow: hidden;
+               box-shadow: inset 3px 0 0 #8b5cf6; border-top-color: rgba(167,139,250,0.36);
+               background: linear-gradient(135deg, rgba(139,92,246,0.24), rgba(74,35,112,0.12)); }
+.cb { font-size: 17px; font-weight: 700; }
+.cbw { font-size: 12px; color: #93a4b8; }
+.cinfo { float: right; text-align: right; }
+.carfcn { display: block; font-size: 11px; color: #93a4b8; }
+.cpci { display: block; font-size: 12px; color: #93a4b8; }
+.cm { margin-top: 4px; font-size: 14px; }
+.cm .ml { font-size: 11px; color: #93a4b8; margin-right: 4px; }
+.cm .ml2 { margin-left: 22px; }
+.cx { margin-top: 5px; font-size: 10px; line-height: 1.65; color: #93a4b8; }
+.cx span { display: inline-block; margin: 0 7px 2px 0; padding: 1px 6px; border-radius: 8px;
+           background: rgba(255,255,255,0.07); color: #c7d2de; }
+.cx.sigsrc { margin-top: 2px; }
+.q-good { color: #4ade80; font-weight: 700; }
+.q-mid  { color: #fbbf24; font-weight: 700; }
+.q-bad  { color: #f87171; font-weight: 700; }
+.q-off  { color: #56677a; font-weight: 700; }       /* configured but not active */
+.coff, .chsr { display: inline-block; height: 16px; line-height: 12px; font-size: 10px;
+        padding: 0 6px 2px; vertical-align: middle; box-sizing: border-box;
+        position: relative; top: -1px; }
+.coff { color: #93a4b8; margin-left: 12px; border: 1px solid #56677a; border-radius: 8px; }
+.chsr { color: #f2e8ff; margin-left: 8px; border: 1px solid rgba(196,181,253,0.7);
+        border-radius: 999px; background: rgba(124,58,237,0.76); }
+
+/* neighbour cells */
+.neigh-toggle { display: block; text-decoration: none; color: #f2f6fa; }
+.neigh-card { padding-bottom: 9px; }
+.nsrc { margin-left: 6px; font-size: 11px; font-weight: 600; color: #93a4b8; }
+.nsec { margin-top: 8px; padding-top: 5px; font-size: 12px; font-weight: 900; color: #93a4b8; }
+.nsec span { font-weight: 700; color: #56677a; }
+.nhead, .nrow { font-size: 0; white-space: nowrap; }
+.nhead { height: 20px; line-height: 20px; margin-top: 4px; border-radius: 10px;
+         background: rgba(255,255,255,0.07); color: #93a4b8; }
+.nhead span, .nrow span { display: inline-block; box-sizing: border-box; width: 25%; padding: 0 2px; text-align: center; overflow: hidden; font-size: 12px; }
+.nrow { height: 24px; line-height: 24px; border-bottom: 1px solid rgba(255,255,255,0.06); }
+.big { font-size: 26px; font-weight: 700; }
+.muted { color: #93a4b8; font-weight: 400; }
+.val.sm { font-size: 11px; }
+
+/* ---- charts page ---- */
+.ctitle { font-size: 13px; font-weight: 700; overflow: hidden; padding-bottom: 6px; }
+.ctitle .unit { font-size: 11px; font-weight: 400; color: #93a4b8; }
+.ctitle .r > span { margin-left: 8px; font-size: 11px; font-weight: 700; }
+.l3d { color: #4ade80; }
+/* chart placeholder: litehtml lays out the empty box, the host draws the
+   polyline natively into it (see draw_charts in htmlmain.c). */
+.chart { height: 66px; border-radius: 10px; background: rgba(0,0,0,0.22); }
+.chart.sm { height: 46px; }
+
+/* ---- two-column data grid with a centre divider ---- */
+.grid2 { width: 100%; border-collapse: collapse; }
+.grid2 td { width: 50%; padding: 5px 9px; font-size: 13px; vertical-align: middle; color: #93a4b8; }
+.grid2 td b { color: #f2f6fa; font-weight: 700; }
+.grid2 td.gl { border-right: 1px solid rgba(255,255,255,0.08); }
+
+.memrow { font-size: 13px; padding: 7px 0 4px; margin-top: 2px; color: #93a4b8; overflow: hidden;
+          border-top: 1px solid rgba(255,255,255,0.07); }
+.memrow .mv { float: right; }
+.memrow b { color: #f2f6fa; font-weight: 700; }
+.membar { height: 6px; border-radius: 3px; overflow: hidden; margin-bottom: 4px; background: rgba(255,255,255,0.10); }
+.membar .memfill { display: block; height: 100%; border-radius: 3px; background: #4ade80; }
+
+/* ---- preset buttons (selected = .aoff-on) ---- */
+.aoffs { overflow: hidden; padding-top: 3px; }
+.aoff, .aoff-on { display: inline-block; font-size: 12px; padding: 5px 10px; margin: 4px 5px 0 0;
+        border-radius: 12px; text-decoration: none; }
+.aoff { background: rgba(255,255,255,0.08); color: #c7d2de; }
+.aoff-on { font-weight: 700; }
+/* colour swatch inside a chip (glass colours) */
+.swatch { display: inline-block; width: 10px; height: 10px; margin-right: 5px; border-radius: 5px;
+          vertical-align: middle; border: 1px solid rgba(255,255,255,0.35); }
+
+.resetbtn { display: block; text-align: center; }
+
+/* ---- segmented control ---- */
+.seg { display: table; table-layout: fixed; width: 100%; margin-top: 6px;
+       border-radius: 14px; overflow: hidden; background: rgba(255,255,255,0.08); }
+.segc { display: table-cell; text-align: center; font-size: 15px; padding: 11px 0;
+        text-decoration: none; white-space: nowrap; color: #c7d2de; }
+.seg3 .segc { width: 33.33%; font-size: 14px; padding: 10px 0; }
+.seg4 .segc { width: 25%; }            /* explicit widths = equal cells */
+.seg5 .segc { width: 20%; font-size: 13px; padding: 10px 0; }
+.seg6 { margin-top: 6px; }
+.seg6 .segc { width: 16.66%; font-size: 13px; padding: 10px 0; }
+.segc.seg-on { font-weight: 700; border-radius: 14px; }
+
+/* tappable summary cards */
+.card.lockcard { display: block; text-decoration: none; color: #f2f6fa; }
+.lc-t { font-size: 15px; font-weight: 700; }
+.lc-b { font-size: 12px; color: #93a4b8; margin-top: 4px; }
+.card.resetbtn2 { display: block; text-align: center; text-decoration: none; font-size: 14px; color: #f87171; }
+.card.valrow { display: block; text-decoration: none; color: #f2f6fa; overflow: hidden; }
+.valrow .vk { font-size: 14px; }
+.valrow .vv { float: right; font-size: 14px; font-weight: 700; }
+
+/* ---- second-level band-lock dialog ---- */
+body.mo { margin: 0; padding: 0; background: transparent; }   /* litehtml keeps a default margin here otherwise */
+.modal { position: absolute; left: 14px; right: 14px; top: 36px; bottom: 16px;
+         border-radius: 22px; padding: 14px; overflow: hidden;
+         background: #101b2b; border: 1px solid rgba(255,255,255,0.12); color: #f2f6fa; }
+.mtitle { font-size: 17px; font-weight: 700; text-align: center; padding-bottom: 10px; }
+.mbands { text-align: center; }
+.bchip, .bchip-on { display: inline-block; width: 52px; vertical-align: top; text-align: center;
+        font-size: 14px; padding: 9px 0; margin: 5px 3px 0; border-radius: 12px; text-decoration: none;
+        border: 1px solid transparent; }
+.bchip { background: transparent; border-color: rgba(255,255,255,0.16); color: #f2f6fa; }
+.bchip-on { font-weight: 700; }
+.mbtns { position: absolute; left: 14px; right: 14px; bottom: 14px; overflow: hidden; }
+.mbtn2 { display: inline-block; width: 31%; text-align: center; font-size: 14px; padding: 11px 0;
+         border-radius: 14px; text-decoration: none; margin-right: 2%; font-weight: 700; }
+
+/* ---- toast (centred pill) ---- */
+.toast { position: absolute; left: 40px; right: 40px; top: 214px; text-align: center;
+         font-size: 15px; padding: 12px; border-radius: 22px;
+         background: #1c2a3d; border: 1px solid rgba(255,255,255,0.14); color: #f2f6fa; }
+
+/* ---- brightness slider ---- */
+.srow { overflow: hidden; font-size: 13px; padding-bottom: 2px; }
+.srow .sval { float: right; color: #93a4b8; }
+.slider { display: block; height: 14px; border-radius: 7px; margin: 3px 0 5px;
+          position: relative; text-decoration: none; overflow: hidden; background: rgba(255,255,255,0.10); }
+.slider .sfill { display: block; height: 100%; border-radius: 7px; }
+
+/* ---- connected device list ---- */
+.cli { overflow: hidden; padding: 5px 0; font-size: 13px; }
+.cli + .cli { border-top: 1px solid rgba(255,255,255,0.07); }
+.cli .cn { font-weight: 700; }
+.cli .cip { float: right; color: #93a4b8; font-size: 12px; }
+
+/* sms list: collapsed tap-to-open rows, one preview line */
+.sms { display: block; padding: 9px 0; text-decoration: none; color: #f2f6fa; }
+.sms + .sms { border-top: 1px solid rgba(255,255,255,0.07); }
+.smsh { overflow: hidden; font-size: 12px; }
+.smsn { font-weight: 700; font-size: 14px; }
+.sms.un .smsn:before { content: "● "; font-size: 10px; }
+.smsd { float: right; color: #93a4b8; }
+.smsp { margin-top: 3px; font-size: 13px; color: #93a4b8; overflow: hidden; white-space: nowrap; }
+
+/* sms detail dialog */
+.smsmdate { color: #93a4b8; font-size: 12px; text-align: center; padding-bottom: 10px; }
+.smsmview { position: absolute; left: 14px; right: 14px; top: 72px; bottom: 67px; overflow: hidden; }
+.smsmbody { position: relative; margin-right: 4px; font-size: 15px; line-height: 1.5;
+            overflow-wrap: break-word; word-wrap: break-word; }
+.mfull { width: 100%; margin-right: 0; }
+.smsdel { width: 47%; margin-right: 4%; background: rgba(255,69,58,0.22) !important; border: 1px solid rgba(255,69,58,0.55) !important; color: #ff6961 !important; }
+.smscls { width: 47%; margin-right: 0; }
+.smsclr { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; text-decoration: none;
+          background: rgba(255,69,58,0.16); border: 1px solid rgba(255,69,58,0.42); color: #ff7b74; }
+.smsclr.arm { background: #ff453a; border-color: #ff453a; color: #ffffff; }
+
+/* ---- toggle rows (U30 green switches) ---- */
+.row { display: table; width: 100%; padding: 8px 0; text-decoration: none; color: #f2f6fa; }
+.row + .row { border-top: 1px solid rgba(255,255,255,0.07); }
+.row .lab { display: table-cell; vertical-align: middle; font-size: 14px; }
+.row .lab .st { display: block; font-size: 11px; color: #93a4b8; margin-top: 1px; }
+.row .ctrl { display: table-cell; vertical-align: middle; text-align: right; width: 58px; }
+.sw { display: inline-block; width: 50px; height: 28px; border-radius: 14px;
+      position: relative; text-decoration: none; vertical-align: middle; }
+.sw.off { background: rgba(255,255,255,0.16); } .sw.on { background: #4ade80; }
+.sw .kn { position: absolute; top: 3px; width: 22px; height: 22px; border-radius: 11px; background: #ffffff; }
+.sw.off .kn { left: 3px; } .sw.on .kn { left: 25px; }
+
+/* ---- per-model differences: <body> carries dev-mu5250 or dev-mu5252 ---- */
+.dev-mu5252 .u60only { display: none; }
+.dev-mu5250 .tfonly { display: none; }
+/* auto brightness on: the level follows the sensor, so no slider */
+.slider.auto { display: none; }
+
+/* TopFlow modems (signal page): one block per modem */
+.mrow { padding: 7px 0 6px; border-top: 1px solid rgba(255,255,255,0.07); overflow: hidden; }
+.mh { overflow: hidden; height: 22px; line-height: 22px; }
+.mh .chip { font-size: 12px; height: 18px; line-height: 18px; padding: 0 8px; vertical-align: top; margin-top: 2px; }
+.mo { margin-left: 8px; font-size: 14px; font-weight: 700; vertical-align: top; }
+.mst { float: right; font-size: 12px; font-weight: 700; }
+.mm { margin-top: 3px; font-size: 14px; white-space: nowrap; overflow: hidden; }
+.mm .ml { font-size: 11px; color: #93a4b8; margin-right: 4px; }
+.mm .ml2 { margin-left: 14px; }
+.mm .mb { float: right; font-size: 12px; color: #93a4b8; }
+.mr { margin-top: 2px; font-size: 12px; color: #c7d2de; }
+.mr .acc2 { margin-left: 10px; }
+
+/* TopFlow aggregation paths */
+.aggp { height: 26px; line-height: 25px; overflow: hidden; border-top: 1px solid rgba(255,255,255,0.07); font-size: 13px; }
+.aggp .ad { display: inline-block; width: 8px; height: 8px; margin: 0 8px 0 2px; border-radius: 4px; vertical-align: middle; }
+.aggp .ad.on { background: #4ade80; }
+.aggp .ad.off { background: #f87171; }
+.aggp .an { font-weight: 700; }
+.aggp .av { float: right; }
+.srow.cool2 { margin-top: 10px; }
+.cc-grid.cc2 { padding-top: 6px; }
+
+/* bottom spacer on long pages so the absolute dots don't cover the last card */
+.pgpad { height: 40px; }
+
+/* optional speedtest entry */
+.speed-home { display: block; margin: 8px 10px 0; padding: 13px 10px; border-radius: 16px; text-align: center; text-decoration: none; font-size: 17px; font-weight: 800;
+              background: url(glass); border: 1px solid transparent; color: #f2f6fa; }
+.speed-home.on { background: rgba(255,255,255,0.10); }
+
+/* ---- function list: icon circle, name + description, chevron ---- */
+.func-grid { padding: 4px 10px 0; }
+.func-tile { display: block; margin-top: 8px; padding: 8px 14px 8px 8px; border-radius: 28px;
+             text-decoration: none; overflow: hidden; color: #f2f6fa;
+             background: url(glass); border: 1px solid transparent; }
+.func-ic { float: left; width: 40px; height: 40px; line-height: 40px; margin-right: 12px;
+           border-radius: 20px; text-align: center; font-size: 18px; font-weight: 800;
+           background: rgba(255,255,255,0.10); }
+.func-go { float: right; height: 40px; line-height: 39px; font-size: 16px; color: #56677a; }
+.func-name { display: block; padding-top: 1px; font-size: 16px; line-height: 22px; font-weight: 700; }
+.func-desc { display: block; font-size: 11px; line-height: 16px; color: #93a4b8; }
+
+/* ---- control center (pulled sheet): round toggles, icons drawn natively ---- */
+.cc-grid { padding: 10px 10px 2px; font-size: 0; text-align: center; }
+.ccb { display: inline-block; width: 75px; text-decoration: none; color: #f2f6fa; vertical-align: top; }
+.ccc { display: block; width: 56px; height: 56px; margin: 0 auto; border-radius: 28px; background: url(glass); }
+.ccl { display: block; margin-top: 6px; font-size: 12px; color: #c7d2de; white-space: nowrap; overflow: hidden; }
+.th-ocean  .ccb.on .ccc { background: #38d0ff; }
+.th-aurora .ccb.on .ccc { background: #4ade80; }
+.th-sunset .ccb.on .ccc { background: #ff9f43; }
+.th-violet .ccb.on .ccc { background: #a78bfa; }
+.sheet-hint { display: none; margin-top: 14px; text-align: center; font-size: 11px; color: #56677a; }
+/* a pulled sheet ({{SHEETCLASS}} = sheet) closes by the reverse pull, a page opened with act:sub by its back button */
+.sheet .sheet-hint { display: block; }
+.sheet .subback { display: none; }
+
+/* second-level page header: back pill + centred title */
+.subtop { display: block; height: 42px; line-height: 42px; margin: 4px 10px 0;
+          position: relative; overflow: hidden; }
+.subback { display: inline-block; box-sizing: border-box; min-width: 58px; height: 32px;
+           line-height: 32px; margin-top: 5px; padding: 0 12px; border-radius: 16px;
+           text-align: center; text-decoration: none; font-size: 14px; font-weight: 700;
+           vertical-align: top; background: url(glass); color: #f2f6fa; }
+.subname { position: absolute; left: 70px; right: 70px; top: 0; text-align: center;
+           font-size: 17px; font-weight: 700; overflow: hidden; white-space: nowrap; }
+.custom-page { margin: 0; padding: 0; }
+.custom-page > p { margin: 8px 10px; font-size: 14px; line-height: 1.35; color: #93a4b8; }
+.func-note { margin: 6px 0 0; font-size: 13px; line-height: 1.35; color: #93a4b8; }
+
+/* ---- bottom page dots ---- */
+.dots { position: absolute; left: 0; right: 0; bottom: 9px; text-align: center; }
+.dots .dot { display: inline-block; width: 6px; height: 6px; margin: 0 3px; border-radius: 3px;
+             background: rgba(255,255,255,0.22); }
+.dots .dot.on { width: 16px; }
+.dots .dot.dk { background: rgba(30,30,36,0.35); }   /* a really light wallpaper behind */
+
+/* ---- lock screen (PIN pad) ---- */
+.lockwrap { padding-top: 8px; }
+.lock-title { text-align: center; font-size: 18px; font-weight: 700; padding: 20px 0 16px; }
+.pinbox { text-align: center; padding: 6px 0 8px; font-size: 0; }
+.pin-slots { display: inline-block; vertical-align: middle; }
+.pin-slots .ps { display: inline-block; width: 16px; height: 30px; margin: 0 9px;
+                 line-height: 30px; text-align: center; vertical-align: middle; }
+/* empty slot: hollow ring (outer circle + page-coloured inner hole) */
+.ring { display: inline-block; box-sizing: border-box; width: 16px; height: 16px; border-radius: 50%;
+        border: 3px solid #93a4b8; vertical-align: middle; }
+.ring .ri { display: none; }
+.pin-slots .dot { display: inline-block; width: 16px; height: 16px; border-radius: 50%; vertical-align: middle; }
+.pin-del { display: inline-block; vertical-align: middle; margin-left: 16px; font-size: 14px;
+           text-decoration: none; padding: 7px 14px; border-radius: 16px;
+           background: url(glass); color: #f2f6fa; }
+/* keypad: round keys */
+.keypad { width: 300px; margin: 16px auto 0; }
+.kprow { text-align: center; font-size: 0; margin-bottom: 10px; }
+.kpcell { display: inline-block; width: 98px; vertical-align: middle; }
+a.kp { display: inline-block; width: 66px; height: 66px; line-height: 65px; border-radius: 33px;
+       font-size: 26px; font-weight: 700; text-decoration: none; vertical-align: middle;
+       background: url(glass); color: #f2f6fa; }
+a.kp.kpx { font-size: 15px; font-weight: 400; }   /* 取消 key */
+.lock-err { position: absolute; left: 48px; right: 48px; top: 210px; text-align: center;
+            font-size: 16px; font-weight: 700; padding: 12px; border-radius: 22px;
+            background: #f87171; color: #ffffff; }
+
+/* ---- power menu: a row of three glass discs (discs and glyphs drawn natively) ---- */
+.pm-head { padding-top: 112px; text-align: center; }
+.pm-title { font-size: 26px; font-weight: 700; }
+.pm-sub { margin-top: 6px; font-size: 13px; color: #93a4b8; }
+.pm-row { margin-top: 40px; text-align: center; font-size: 0; }
+.pmbtn { display: inline-block; width: 100px; text-decoration: none; color: #f2f6fa; vertical-align: top; }
+.pmc { display: block; width: 76px; height: 76px; margin: 0 auto; }
+.pmlab { display: block; text-align: center; font-size: 14px; margin-top: 10px; color: #c7d2de; }
+.pmbtn.armed .pmlab { font-weight: 700; color: #f2f6fa; }
+.pm-hint { margin-top: 34px; text-align: center; font-size: 12px; color: #56677a; }
+
+/* ---- speedtest ---- */
+.st-home-panel { margin: 0; padding: 0 0 10px; }
+.st-card { margin: 8px 10px 0; padding: 10px; border-radius: 16px; overflow: hidden;
+           background: url(glass); border: 1px solid transparent; }
+.st-gauge { text-align: center; padding-top: 12px; }
+.st-gauge-dial { border-radius: 92px; overflow: hidden; }
+.st-gauge-sub { margin-top: 8px; font-size: 14px; color: #93a4b8; }
+.st-lines { padding: 9px 10px 10px; }
+.st-line-head { height: 23px; line-height: 22px; font-size: 14px; color: #93a4b8; overflow: hidden; }
+.st-line-head b { float: right; font-size: 14px; color: #f2f6fa; }
+.st-line-chart { height: 44px; margin: 0 0 8px; border-radius: 10px; overflow: hidden; background: rgba(0,0,0,0.22); }
+.st-caption { margin: 8px 0 2px; font-size: 14px; font-weight: 700; color: #93a4b8; }
+.stseg { text-align: center; }
+.stsegc { display: inline-block; box-sizing: border-box; width: 68px; margin: 5px 2px 0; padding: 8px 0; border-radius: 14px; text-align: center; text-decoration: none; font-size: 13px; font-weight: 700;
+          background: rgba(255,255,255,0.08); color: #c7d2de; border: 1px solid rgba(255,255,255,0.10); }
+.stsegc.loop.on { background: #fbbf24; color: #160c02; border-color: #fbbf24; }
+.stloop-warn { margin: 8px 2px 0; padding: 8px 9px; border-radius: 12px; font-size: 12px; line-height: 1.35; text-align: center;
+               background: rgba(251,191,36,0.12); color: #fde3a1; border: 1px solid rgba(251,191,36,0.35); }
+.st-actionbar { margin: 10px 10px 0; }
+.stbtn { display: block; padding: 13px 0; border-radius: 24px; text-align: center; text-decoration: none; font-size: 19px; font-weight: 900; border: 1px solid transparent; }
+.stbtn.loop, .stbtn.stop { background: #fbbf24; color: #160c02; border-color: #fbbf24; }
+.stbtn.dis { background: rgba(255,255,255,0.10); color: #93a4b8; border-color: rgba(255,255,255,0.10); }
+.st-log { padding: 10px 11px 11px; }
+.st-log .st-caption { margin-top: 0; margin-bottom: 7px; }
+.ststat { padding: 8px 10px; border-radius: 12px; text-align: center; font-size: 14px; font-weight: 800;
+          background: rgba(0,0,0,0.22); color: #f2f6fa; border: 1px solid rgba(255,255,255,0.08); }
+.ststat.run { color: #7dd3fc; }
+.ststat.done { color: #4ade80; }
+.ststat.fail { color: #f87171; }
+.stres { margin-top: 8px; border-radius: 12px; overflow: hidden; }
+.strow { height: 24px; line-height: 23px; font-size: 13px; overflow: hidden; border-bottom: 1px solid rgba(255,255,255,0.07); }
+.strow span { color: #93a4b8; }
+.strow b { float: right; font-size: 13px; font-weight: 800; color: #f2f6fa; }
+.stempty { margin-top: 8px; padding: 10px; border-radius: 12px; text-align: center; font-size: 13px; color: #93a4b8;
+           background: rgba(0,0,0,0.22); border: 1px solid rgba(255,255,255,0.08); }
+.stempty.bad { color: #f87171; }
+.sthint { margin: 8px 10px 0; padding: 9px 10px; border-radius: 14px; font-size: 12px; overflow: hidden; }
+.sthint.bad { background: rgba(248,113,113,0.12); color: #fecaca; border: 1px solid rgba(248,113,113,0.35); }
+.mono { font-family: monospace; font-size: 11px; }
+
+
+/* ============================================================================
+ * Custom Apple Bento Home + iPhone 4 Lockscreen + Dual-Mode (Relay vs SIM)
+ * + xpage (VPN / Wi-Fi Relay / On-Screen Keyboard) — 320x480 Zero-Overlap CSS
+ * ============================================================================ */
+
+/* Distinct ambient canvas: Emerald Forest in Wi-Fi Relay Unlimited vs Deep Ocean in SIM Metered */
+body.home-bento.uplink-relay,
+body.lp-body.uplink-relay {
+  background: radial-gradient(circle at 50% 130px, #113b29 0%, #091d16 54%, #06110e 86%);
+}
+body.home-bento.uplink-sim,
+body.lp-body.uplink-sim {
+  background: radial-gradient(circle at 50% 130px, #142842 0%, #0b1424 56%, #070c15 88%);
+}
+
+/* ---- iPhone 4 Lockscreen (lockpreview.html) ---- */
+.lp-head {
+  margin: 0;
+  padding: 6px 14px 9px;
+  text-align: center;
+  background: linear-gradient(180deg, rgba(16, 22, 34, 0.86), rgba(9, 13, 22, 0.72));
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+}
+.lp-head.uplink-relay {
+  background: linear-gradient(180deg, rgba(10, 38, 26, 0.88), rgba(7, 22, 16, 0.76));
+  border-bottom: 1px solid rgba(48, 209, 88, 0.34);
+}
+.lp-clock {
+  font-size: 52px;
+  line-height: 56px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: #f8fbff;
+}
+.lp-date {
+  margin-top: 2px;
+  font-size: 14px;
+  line-height: 18px;
+  font-weight: 600;
+  color: #c2d0e0;
+}
+.lp-mode-wrap { margin-top: 7px; }
+.lp-mode-pill {
+  display: inline-block;
+  height: 20px;
+  line-height: 20px;
+  padding: 0 11px;
+  border-radius: 10px;
+  font-size: 11px;
+  font-weight: 700;
+}
+.lp-mode-pill.uplink-relay {
+  background: rgba(48, 209, 88, 0.22);
+  border: 1px solid rgba(48, 209, 88, 0.65);
+  color: #7bf59b;
+}
+.lp-mode-pill.uplink-sim {
+  background: rgba(255, 159, 10, 0.18);
+  border: 1px solid rgba(255, 159, 10, 0.55);
+  color: #ffd080;
+}
+
+.lp-stack { padding: 8px 12px 0; }
+.lp-card {
+  margin-bottom: 8px;
+  padding: 8px 11px;
+  border-radius: 15px;
+  background: rgba(22, 30, 44, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+.lp-card.uplink-relay {
+  background: rgba(13, 36, 26, 0.88);
+  border: 1px solid rgba(48, 209, 88, 0.32);
+}
+.lp-card.uplink-sim {
+  background: rgba(19, 28, 44, 0.88);
+  border: 1px solid rgba(56, 152, 255, 0.26);
+}
+.lp-tbl { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.lp-tbl td { padding: 0; vertical-align: middle; }
+.lp-ic-td { width: 42px; }
+.lp-main-td { width: 230px; }
+.lp-ic {
+  display: block;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.08);
+}
+.lp-ic.ic-net.uplink-relay { background: rgba(48, 209, 88, 0.18); }
+.lp-ic.ic-net.uplink-sim   { background: rgba(10, 132, 255, 0.18); }
+.lp-ic.ic-data             { background: rgba(255, 159, 10, 0.16); }
+.lp-ic.ic-vpn.vpn-res      { background: rgba(191, 90, 242, 0.22); }
+.lp-ic.ic-vpn.vpn-air      { background: rgba(10, 132, 255, 0.22); }
+
+.lp-row1 { overflow: hidden; height: 18px; line-height: 18px; }
+.lp-app { font-size: 12px; font-weight: 700; color: #dbe6f4; }
+.lp-meta { float: right; font-size: 11px; color: #9db0c6; }
+.lp-tag {
+  float: right;
+  font-size: 10px;
+  font-weight: 700;
+  height: 16px;
+  line-height: 16px;
+  padding: 0 7px;
+  border-radius: 8px;
+}
+.lp-tag.uplink-relay { background: rgba(48, 209, 88, 0.24); color: #6ef291; }
+.lp-tag.uplink-sim   { background: rgba(255, 159, 10, 0.22); color: #ffca6b; }
+.lp-speed { margin-top: 2px; height: 22px; line-height: 22px; font-size: 16px; font-weight: 700; }
+.lp-dn { color: #5ac8fa; margin-right: 12px; }
+.lp-up { color: #ffbd59; }
+.lp-title {
+  margin-top: 2px;
+  height: 20px;
+  line-height: 20px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #f4f8fc;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.lp-sub {
+  margin-top: 2px;
+  height: 16px;
+  line-height: 16px;
+  font-size: 11px;
+  color: #93a6bc;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+/* ---- Apple Bento Dual-Mode Home Dashboard (00-home.html) ---- */
+.hb-hero {
+  margin: 8px 10px 0;
+  padding: 11px 12px 10px;
+  border-radius: 18px;
+  overflow: hidden;
+}
+.hb-hero.uplink-relay {
+  background: linear-gradient(150deg, rgba(16, 56, 38, 0.94), rgba(10, 32, 24, 0.94));
+  border: 1px solid rgba(48, 209, 88, 0.50);
+}
+.hb-hero.uplink-sim {
+  background: linear-gradient(150deg, rgba(22, 34, 54, 0.94), rgba(14, 21, 36, 0.94));
+  border: 1px solid rgba(255, 159, 10, 0.36);
+}
+.hb-htop-bar { overflow: hidden; height: 38px; }
+.hb-hic {
+  float: left;
+  width: 36px;
+  height: 36px;
+  margin-right: 9px;
+  border-radius: 11px;
+}
+.hb-htxt { overflow: hidden; }
+.hb-hic.uplink-relay { background: rgba(48, 209, 88, 0.20); }
+.hb-hic.uplink-sim   { background: rgba(10, 132, 255, 0.20); }
+.hb-hmode {
+  font-size: 16px;
+  line-height: 20px;
+  font-weight: 700;
+  color: #f6faff;
+}
+.hb-htitle {
+  font-size: 12px;
+  line-height: 16px;
+  color: #a6b8ce;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.hb-pill {
+  float: right;
+  margin-top: 7px;
+  height: 22px;
+  line-height: 22px;
+  padding: 0 10px;
+  border-radius: 11px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.hb-pill.uplink-relay { background: #30d158; color: #051c0d; }
+.hb-pill.uplink-sim   { background: rgba(255, 159, 10, 0.24); border: 1px solid rgba(255, 159, 10, 0.65); color: #ffd080; }
+
+.hb-speeds {
+  width: 100%;
+  margin-top: 9px;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.hb-sp-td {
+  width: 133px;
+  padding: 6px 9px;
+  border-radius: 11px;
+  background: rgba(0, 0, 0, 0.24);
+}
+.hb-sp-gap { width: 8px; padding: 0; }
+.hb-splbl { font-size: 10px; line-height: 13px; color: #8ea1b8; }
+.hb-spval {
+  margin-top: 2px;
+  font-size: 17px;
+  line-height: 21px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.hb-spval.dn { color: #5ac8fa; }
+.hb-spval.up { color: #ffbd59; }
+.hb-hero.uplink-relay .hb-spval.dn { color: #5ef286; }
+
+.hb-qbar {
+  width: 100%;
+  margin-top: 8px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(255, 255, 255, 0.10);
+  border-collapse: collapse;
+}
+.hb-qbar td { padding: 5px 0 0; font-size: 11px; line-height: 15px; }
+.hb-ql { color: #b5c5d8; }
+.hb-ql b { color: #f4f8fc; font-weight: 700; }
+.hb-qr { text-align: right; font-weight: 700; white-space: nowrap; }
+.hb-qbar.uplink-relay .hb-qr { color: #5ef286; }
+.hb-qbar.uplink-sim   .hb-qr { color: #ffbd59; }
+
+/* Primary & Secondary Bento Grids */
+.hb-grid2 {
+  width: 300px;
+  margin: 10px auto 0;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.hb-grid-sm { margin-top: 9px; }
+.hb-grid2 td { padding: 0; vertical-align: top; }
+.hb-g2-col { width: 146px; }
+.hb-g2-gap { width: 8px; }
+
+a.hb-card-big {
+  display: block;
+  box-sizing: border-box;
+  height: 98px;
+  padding: 10px 11px;
+  border-radius: 17px;
+  text-decoration: none;
+  color: #f4f8fc;
+  background: rgba(24, 33, 49, 0.90);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  overflow: hidden;
+}
+a.hb-card-big.vpn-res {
+  background: linear-gradient(155deg, rgba(64, 30, 96, 0.92), rgba(32, 20, 56, 0.92));
+  border-color: rgba(191, 90, 242, 0.48);
+}
+a.hb-card-big.vpn-air {
+  background: linear-gradient(155deg, rgba(18, 46, 86, 0.92), rgba(14, 28, 54, 0.92));
+  border-color: rgba(10, 132, 255, 0.48);
+}
+a.hb-card-big.uplink-relay {
+  background: linear-gradient(155deg, rgba(16, 58, 38, 0.92), rgba(11, 34, 24, 0.92));
+  border-color: rgba(48, 209, 88, 0.52);
+}
+
+.hb-ctop-bar { overflow: hidden; height: 32px; }
+.hb-cic {
+  display: block;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.10);
+}
+.hb-cic.ic-vpn.vpn-res      { background: rgba(191, 90, 242, 0.25); }
+.hb-cic.ic-vpn.vpn-air      { background: rgba(10, 132, 255, 0.25); }
+.hb-cic.ic-rel.uplink-relay { background: rgba(48, 209, 88, 0.24); }
+.hb-cic.sm                  { width: 30px; height: 30px; border-radius: 9px; }
+.hb-cic.sm.ic-w             { background: rgba(90, 200, 250, 0.16); }
+.hb-cic.sm.ic-m             { background: rgba(48, 209, 88, 0.16); }
+.hb-cic.sm.ic-g             { background: rgba(255, 159, 10, 0.16); }
+.hb-cic.sm.ic-c             { background: rgba(160, 176, 196, 0.16); }
+
+.hb-stag {
+  float: right;
+  margin-top: 6px;
+  height: 20px;
+  line-height: 20px;
+  padding: 0 8px;
+  border-radius: 10px;
+  font-size: 10px;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.10);
+  color: #b8c7da;
+}
+.hb-stag.vpn-res      { background: rgba(191, 90, 242, 0.30); color: #e5b8ff; }
+.hb-stag.vpn-air      { background: rgba(10, 132, 255, 0.30); color: #9ad2ff; }
+.hb-stag.uplink-relay { background: rgba(48, 209, 88, 0.28); color: #7bf59b; }
+.hb-stag.uplink-sim   { background: rgba(255, 255, 255, 0.10); color: #9bb0c6; }
+
+.hb-cname {
+  margin-top: 10px;
+  font-size: 15px;
+  line-height: 19px;
+  font-weight: 700;
+  color: #f6faff;
+}
+.hb-csub {
+  margin-top: 2px;
+  font-size: 11px;
+  line-height: 15px;
+  color: #9bb0c8;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+a.hb-card-sm {
+  display: block;
+  box-sizing: border-box;
+  height: 62px;
+  padding: 9px 10px;
+  border-radius: 15px;
+  text-decoration: none;
+  color: #f4f8fc;
+  background: rgba(22, 31, 46, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  overflow: hidden;
+}
+.hb-sm-tbl { width: 100%; height: 42px; border-collapse: collapse; table-layout: fixed; }
+.hb-sm-tbl td { padding: 0; vertical-align: middle; }
+.hb-sm-ic { width: 36px; }
+.hb-sm-tx { width: 88px; }
+.hb-sm-name {
+  font-size: 13px;
+  line-height: 17px;
+  font-weight: 700;
+  color: #f2f6fa;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.hb-sm-sub {
+  margin-top: 2px;
+  font-size: 11px;
+  line-height: 14px;
+  color: #8fa2b8;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+/* ---- xpage Custom Function Pages (vpn.html, relay.html & On-Screen Keyboard) ---- */
+.xtabs {
+  margin: 6px 10px 0;
+  padding: 3px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.08);
+  text-align: center;
+  font-size: 0;
+}
+a.xtab {
+  display: inline-block;
+  width: 96px;
+  height: 30px;
+  line-height: 30px;
+  border-radius: 11px;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 700;
+  color: #9bb0c6;
+}
+a.xtab.on {
+  background: #0a84ff;
+  color: #ffffff;
+}
+.xview { display: none; }
+.xview.on { display: block; }
+
+.xhead { overflow: hidden; padding-bottom: 6px; border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
+.xbig { display: block; font-size: 16px; line-height: 22px; font-weight: 700; color: #f4f8fc; }
+.xsub { display: block; margin-top: 2px; font-size: 12px; line-height: 16px; color: #93a4b8; }
+.xstate {
+  display: inline-block;
+  height: 22px;
+  line-height: 22px;
+  padding: 0 9px;
+  border-radius: 11px;
+  font-size: 11px;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.12);
+  color: #cbd5e1;
+}
+.xstate.ok, .xstate.on { background: rgba(48, 209, 88, 0.24); color: #6ef291; }
+.xstate.warn           { background: rgba(255, 159, 10, 0.24); color: #ffd080; }
+.xstate.bad            { background: rgba(248, 113, 113, 0.24); color: #fca5a5; }
+
+.xline {
+  padding: 7px 0 2px;
+  font-size: 12px;
+  line-height: 18px;
+  color: #93a4b8;
+  overflow: hidden;
+}
+.xline .r { color: #f2f6fa; font-weight: 600; }
+.xnote {
+  margin-top: 7px;
+  font-size: 11px;
+  line-height: 16px;
+  color: #93a4b8;
+}
+.xlist { margin-top: 6px; }
+a.xrow, .xrow {
+  display: block;
+  padding: 9px 10px;
+  margin-top: 6px;
+  border-radius: 12px;
+  text-decoration: none;
+  color: #f2f6fa;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  font-size: 13px;
+  line-height: 18px;
+  overflow: hidden;
+}
+a.xrow.sel {
+  background: rgba(10, 132, 255, 0.22);
+  border-color: rgba(10, 132, 255, 0.65);
+}
+
+/* Mobile-app style vertical scrollable VPN node list (right-aligned latency pill) */
+.nlist { margin-top: 8px; }
+a.nrow {
+  display: table;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 9px 10px;
+  margin-top: 5px;
+  border-radius: 12px;
+  text-decoration: none;
+  color: #f5f5f7;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+}
+a.nrow.sel {
+  background: rgba(191, 90, 242, 0.22);
+  border-color: rgba(191, 90, 242, 0.72);
+}
+.nrow .nd {
+  display: table-cell;
+  vertical-align: middle;
+  font-size: 13px;
+  font-weight: 600;
+  color: #f5f5f7;
+  line-height: 16px;
+}
+.nrow .nd .ndot { color: #bf5af2; margin-right: 4px; }
+.nrow .nd .nsub {
+  display: block;
+  font-size: 10px;
+  font-weight: 400;
+  color: #93a4b8;
+  margin-top: 2px;
+}
+.nrow .np {
+  display: table-cell;
+  vertical-align: middle;
+  text-align: right;
+  width: 64px;
+  white-space: nowrap;
+}
+.npill {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.09);
+  color: #93a4b8;
+}
+.npill.fast { background: rgba(48, 209, 88, 0.20); color: #30d158; }
+.npill.mid  { background: rgba(255, 159, 10, 0.22); color: #ff9f0a; }
+.npill.slow { background: rgba(255, 69, 58, 0.20); color: #ff6961; }
+
+/* Mobile-app style scrollable Theme Store list with real photo thumbnails */
+.wplist { margin-top: 8px; }
+a.wprow {
+  display: table;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 7px 9px;
+  margin-top: 7px;
+  border-radius: 14px;
+  text-decoration: none;
+  color: #f5f5f7;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+a.wprow.sel {
+  background: rgba(48, 209, 88, 0.18);
+  border-color: rgba(48, 209, 88, 0.72);
+}
+.wprow .wptd-img {
+  display: table-cell;
+  vertical-align: middle;
+  width: 52px;
+}
+.wpth {
+  display: block;
+  width: 44px;
+  height: 66px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background-color: #161e2c;
+}
+.wprow .wptd-txt {
+  display: table-cell;
+  vertical-align: middle;
+  padding: 0 6px;
+}
+.wprow .wpn {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  color: #f8fbff;
+  line-height: 17px;
+}
+.wprow .wpt {
+  display: block;
+  font-size: 11px;
+  color: #a4b5c8;
+  margin-top: 3px;
+  line-height: 14px;
+}
+.wprow .wptd-st {
+  display: table-cell;
+  vertical-align: middle;
+  text-align: right;
+  width: 64px;
+  white-space: nowrap;
+}
+.wpbadge {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 3px 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  color: #d0dce8;
+}
+.wpbadge.both { background: rgba(48, 209, 88, 0.26); color: #6ef291; }
+.wpbadge.lock { background: rgba(10, 132, 255, 0.26); color: #7cc4ff; }
+.wpbadge.home { background: rgba(191, 90, 242, 0.26); color: #e2b4ff; }
+
+.svc-grid { margin-top: 8px; text-align: center; font-size: 0; }
+a.svc-btn {
+  display: inline-block;
+  box-sizing: border-box;
+  width: 128px;
+  margin: 0 3px;
+  padding: 9px 4px;
+  border-radius: 12px;
+  text-decoration: none;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.10);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  color: #eef4fa;
+}
+a.svc-btn.svc-wide { width: 268px; margin: 0; padding: 11px 10px; font-size: 14px; }
+a.svc-btn.svc-primary, a.svc-btn.on {
+  background: #0a84ff;
+  border-color: #3898ff;
+  color: #ffffff;
+}
+a.svc-btn.svc-danger {
+  background: rgba(248, 113, 113, 0.22);
+  border-color: rgba(248, 113, 113, 0.55);
+  color: #fecaca;
+}
+a.svc-btn.svc-ok {
+  background: #30d158;
+  border-color: #30d158;
+  color: #051c0d;
+}
+.svc-log {
+  margin-top: 8px;
+  padding: 6px 8px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.24);
+  font-size: 11px;
+  line-height: 15px;
+  color: #93a4b8;
+  word-break: break-all;
+}
+.muted { color: #93a4b8; font-size: 12px; }
+
+/* On-Screen Touch Keyboard (relay.html) */
+.kb-box {
+  margin: 8px 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.34);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  font-size: 16px;
+  line-height: 20px;
+  font-weight: 700;
+  color: #f8fbff;
+  letter-spacing: 1px;
+  min-height: 20px;
+  word-break: break-all;
+}
+.kb-tabs { margin-bottom: 8px; }
+.kb-row { text-align: center; font-size: 0; margin-top: 5px; }
+a.kb-k {
+  display: inline-block;
+  box-sizing: border-box;
+  width: 24px;
+  height: 34px;
+  line-height: 34px;
+  margin: 0 1px;
+  border-radius: 7px;
+  text-decoration: none;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.13);
+  color: #f4f8fc;
+}
+a.kb-k.kb-w   { width: 106px; margin: 0 3px; font-size: 13px; }
+a.kb-k.kb-sp  { width: 106px; margin: 0 3px; font-size: 13px; }
+a.kb-k.kb-clr { width: 68px;  margin: 0 3px; font-size: 13px; background: rgba(255, 159, 10, 0.22); color: #ffd080; }
+a.kb-k.kb-del { width: 72px;  margin: 0 3px; font-size: 13px; background: rgba(248, 113, 113, 0.24); color: #fecaca; }
+
+/* Fix stock 06-system.html tight vertical spacing between .title and .srow */
+.card > .title { margin-bottom: 6px; line-height: 20px; }
+.srow { margin-top: 5px; line-height: 20px; }
+.lp-body { min-height: 0; height: 480px; overflow: hidden; }
+.home-bento { min-height: 0; height: 480px; overflow: hidden; }
+
+
+/* ---- Monthly Quota Progress Bar (Home Hero + quota.html) & Chips ---- */
+a.hb-qwrap { display: block; text-decoration: none; margin-top: 7px; padding-top: 5px; border-top: 1px solid rgba(255, 255, 255, 0.10); }
+.hb-qwrap .hb-qbar { margin-top: 0; padding-top: 0; border-top: none; }
+.hb-qwrap .hb-qbar td { padding: 0 0 4px; font-size: 11px; line-height: 14px; }
+.hb-qtrack {
+  height: 5px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+.hb-qfill {
+  display: block;
+  height: 5px;
+  border-radius: 3px;
+  min-width: 4px;
+}
+.hb-qfill.q-ok,    .qbar-fill.q-ok    { background: #0a84ff; }
+.hb-qfill.q-warn,  .qbar-fill.q-warn  { background: #ff9f0a; }
+.hb-qfill.q-bad,   .qbar-fill.q-bad   { background: #ff453a; }
+.hb-qfill.q-relay, .qbar-fill.q-relay { background: #30d158; }
+
+.qbar-bg {
+  margin: 10px 0 6px;
+  height: 8px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+.qbar-fill {
+  display: block;
+  height: 8px;
+  border-radius: 4px;
+  min-width: 6px;
+}
+
+.qchips { margin-top: 6px; font-size: 0; text-align: left; }
+a.qchip {
+  display: inline-block;
+  box-sizing: border-box;
+  min-width: 50px;
+  padding: 7px 10px;
+  margin: 0 6px 6px 0;
+  border-radius: 11px;
+  text-decoration: none;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.10);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  color: #e6eef8;
+}
+a.qchip.on {
+  background: #0a84ff;
+  border-color: #3898ff;
+  color: #ffffff;
+}
+
+/* ---- iOS-Style Dual Background Mode (.wp) over HD Wallpapers ----
+ * Lockscreen: sharp HD photo + ultra-transparent floating notification pills (22% tint) so artwork shines!
+ * Home/Desktop: full-bleed Gaussian-blurred wallpaper + airy 28% translucent Bento cards! */
+body.wp.home-bento,
+body.wp.lp-body {
+  background: #070c15 url(wallpaper);
+}
+body.wp .lp-head,
+body.wp .lp-head.uplink-relay,
+body.wp .lp-head.uplink-sim {
+  background: transparent;
+  border-bottom: none;
+}
+body.wp .lp-stack {
+  padding: 16px 12px 0;
+}
+body.wp .lp-card,
+body.wp .lp-card.uplink-relay,
+body.wp .lp-card.uplink-sim {
+  padding: 6px 10px;
+  margin-bottom: 7px;
+  background: rgba(8, 12, 20, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.34);
+}
+body.wp .hb-hero,
+body.wp .hb-hero.uplink-relay,
+body.wp .hb-hero.uplink-sim,
+body.wp a.hb-card-big,
+body.wp a.hb-card-big.vpn-res,
+body.wp a.hb-card-big.vpn-air,
+body.wp a.hb-card-big.uplink-relay,
+body.wp a.hb-card-sm,
+body.wp .card {
+  background: rgba(10, 15, 24, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+}
+body.wp .hb-qbox {
+  background: rgba(0, 0, 0, 0.14);
+}
+body.wp .lp-card.uplink-relay,
+body.wp .hb-hero.uplink-relay,
+body.wp a.hb-card-big.uplink-relay { border: 1.5px solid rgba(48, 209, 88, 0.72); }
+body.wp .lp-card.uplink-sim,
+body.wp .hb-hero.uplink-sim        { border: 1.5px solid rgba(255, 159, 10, 0.58); }
+body.wp a.hb-card-big.vpn-res      { border: 1.5px solid rgba(191, 90, 242, 0.68); }
+body.wp a.hb-card-big.vpn-air      { border: 1.5px solid rgba(10, 132, 255, 0.68); }
+body.wp .lp-app,
+body.wp .lp-title,
+body.wp .hb-cname,
+body.wp .hb-htitle { color: #ffffff; }
+body.wp .lp-sub,
+body.wp .lp-meta,
+body.wp .hb-csub,
+body.wp .hb-sm-sub { color: #e2ecf8; }

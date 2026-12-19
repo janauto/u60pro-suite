@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>U60 Pro 插件中心 — 短信转发 · 流量额度 · 壁纸</title>
+<style>
+  :root {
+    --bg: #000000; --card: rgba(28,28,30,.92); --border: rgba(255,255,255,.1);
+    --text: #f5f5f7; --muted: #8e8e93; --green: #30d158; --blue: #0a84ff;
+    --purple: #bf5af2; --amber: #ff9f0a; --red: #ff453a;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", sans-serif;
+    background: radial-gradient(circle at top right, #102a22, #000000 58%);
+    color: var(--text); min-height: 100vh; padding: 16px 14px 40px;
+  }
+  .wrap { max-width: 540px; margin: 0 auto; }
+  .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  h1 { font-size: 19px; font-weight: 700; margin: 0; }
+  a.back { font-size: 12px; color: #64d2ff; text-decoration: none; padding: 6px 11px; border-radius: 999px; background: rgba(255,255,255,.08); }
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 18px; padding: 16px; margin-bottom: 14px;
+  }
+  .card h2 { margin: 0 0 10px; font-size: 16px; display: flex; justify-content: space-between; align-items: center; }
+  .tag { font-size: 11px; padding: 3px 9px; border-radius: 999px; background: rgba(255,255,255,.1); color: var(--muted); }
+  .tag.on { background: rgba(48,209,88,.2); color: var(--green); }
+  .field { margin-bottom: 10px; }
+  .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+  .field input, .field select {
+    width: 100%; padding: 10px 12px; border-radius: 11px; border: 1px solid var(--border);
+    background: rgba(255,255,255,.07); color: #fff; font-size: 14px; outline: none;
+  }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+  .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+  .btn {
+    width: 100%; padding: 11px; border-radius: 12px; border: 1px solid var(--border);
+    background: rgba(255,255,255,.08); color: #fff; font-size: 13px; font-weight: 600; cursor: pointer;
+  }
+  .btn.prim { background: var(--blue); border-color: var(--blue); }
+  .btn.ok { background: var(--green); border-color: var(--green); color: #051c0d; }
+  .bar-bg { height: 8px; border-radius: 4px; background: rgba(255,255,255,.12); overflow: hidden; margin: 8px 0 10px; }
+  .bar-fill { height: 8px; border-radius: 4px; background: var(--blue); transition: width .25s; }
+  .wp-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 12px; }
+  @media (max-width: 420px) { .wp-grid { grid-template-columns: repeat(2, 1fr); } }
+  .wp-card {
+    border-radius: 14px; overflow: hidden; border: 1px solid var(--border);
+    background: rgba(255,255,255,.04); display: flex; flex-direction: column;
+  }
+  .wp-card.active { border-color: var(--green); box-shadow: 0 0 0 1px rgba(48,209,88,.45); }
+  .wp-thumb { width: 100%; aspect-ratio: 2 / 3; object-fit: cover; display: block; background: #111; }
+  .wp-info { padding: 7px 8px 6px; }
+  .wp-name { font-size: 12px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .wp-tag { font-size: 10px; color: var(--muted); margin-top: 1px; }
+  .wp-acts { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4px; padding: 0 6px 7px; }
+  .wp-sm {
+    padding: 5px 2px; border-radius: 8px; border: 1px solid var(--border);
+    background: rgba(255,255,255,.07); color: #f5f5f7; font-size: 11px; font-weight: 600; cursor: pointer;
+  }
+  .wp-sm:hover { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .wp-sm.prim { background: rgba(10,132,255,.22); border-color: rgba(10,132,255,.45); color: #7cc4ff; }
+  .wp-sm.del { background: rgba(255,69,58,.18); border-color: rgba(255,69,58,.4); color: #ff7b74; }
+  .preset-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; }
+  .preset-btn { padding: 8px 4px; border-radius: 10px; border: 1px solid var(--border); background: rgba(255,255,255,.06); color: #fff; font-size: 11px; font-weight: 600; cursor: pointer; }
+  .preset-btn:hover { background: rgba(48,209,88,.2); border-color: var(--green); }
+  .toast { min-height: 18px; font-size: 12px; text-align: center; margin-top: 8px; color: #64d2ff; }
+  .toast.err { color: var(--red); }
+  .log { font-size: 11px; color: var(--muted); background: rgba(0,0,0,.3); padding: 8px 10px; border-radius: 10px; margin-top: 8px; line-height: 1.5; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="header">
+    <h1>U60 Pro 插件中心</h1>
+    <a class="back" href="/">← 返回科学上网 / 中继</a>
+  </div>
+
+  <!-- 1. SMS Forwarder -->
+  <div class="card">
+    <h2>📩 短信实时推送转发 <span id="smsTag" class="tag">读取中</span></h2>
+    <div class="row2">
+      <div class="field">
+        <label>开关状态</label>
+        <select id="smsEn">
+          <option value="0">已关闭（省电）</option>
+          <option value="1">已开启（收到新短信秒推）</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>推送通道</label>
+        <select id="smsCh" onchange="toggleChFields()">
+          <option value="bark">Bark（推荐 iPhone/Mac）</option>
+          <option value="feishu">飞书机器人 Webhook</option>
+          <option value="wecom">企业微信机器人</option>
+          <option value="dingtalk">钉钉机器人</option>
+          <option value="telegram">Telegram Bot</option>
+          <option value="webhook">通用 JSON Webhook</option>
+        </select>
+      </div>
+    </div>
+    <div class="field" id="fBark">
+      <label>Bark 推送地址（例：https://api.day.app/你的Key）</label>
+      <input id="smsBark" placeholder="https://api.day.app/xxxxxxxxxxxx">
+    </div>
+    <div class="field" id="fWh" style="display:none">
+      <label>Webhook URL</label>
+      <input id="smsWh" placeholder="https://open.feishu.cn/open-apis/bot/v2/hook/...">
+    </div>
+    <div class="row2" id="fTg" style="display:none">
+      <div class="field"><label>Telegram Bot Token</label><input id="smsTgT" placeholder="123456:ABC-DEF..."></div>
+      <div class="field"><label>Chat ID</label><input id="smsTgC" placeholder="123456789"></div>
+    </div>
+    <div class="row2">
+      <button class="btn prim" onclick="saveSms()">保存配置</button>
+      <button class="btn" onclick="testSms()">发送测试推送</button>
+    </div>
+    <div id="smsToast" class="toast"></div>
+    <div id="smsHist" class="log">暂无推送记录</div>
+  </div>
+
+  <!-- 2. SIM Number, Balance, Billing Day & Monthly Cellular Quota -->
+  <div class="card">
+    <h2>📱 套餐、手机号与话费 <span id="qTag" class="tag">0%</span></h2>
+    <div id="qSummary" style="font-size:13px;color:#cbd5e1;line-height:1.55">读取中...</div>
+    <div id="rfSummary" style="font-size:12px;color:#30d158;margin-top:4px;display:none"></div>
+    <div class="bar-bg"><div id="qFill" class="bar-fill" style="width:0%"></div></div>
+    <div class="row2">
+      <div class="field"><label>本机手机号（SIM未内置时填写）</label><input id="qPhone" placeholder="如 192xxxx8888"></div>
+      <div class="field"><label>话费余额 (元)</label><input id="qBal" type="number" step="0.01" placeholder="如 68.50"></div>
+    </div>
+    <div class="row3">
+      <div class="field"><label>月套餐上限 (GB)</label><input id="qLim" type="number" min="1" max="9999" value="200"></div>
+      <div class="field"><label>每月扣费日 (1-28)</label><input id="qDay" type="number" min="1" max="28" value="1"></div>
+      <div class="field"><label>月租 (元/月)</label><input id="qFee" type="number" step="0.1" min="0" value="0"></div>
+    </div>
+    <div class="row3">
+      <div class="field"><label>剩余通用流量 (GB)</label><input id="qRem" type="number" step="0.01" min="0" value="138.36"></div>
+      <div class="field"><label>流量预警阈值 (%)</label><input id="qWarn" type="number" min="50" max="99" value="80"></div>
+      <div class="field">
+        <label>用尽自动掐断蜂窝</label>
+        <select id="qAutoCut">
+          <option value="1">已开启（防超额扣费）</option>
+          <option value="0">已关闭（仅预警）</option>
+        </select>
+      </div>
+    </div>
+    <div class="row2">
+      <div class="field"><label>扣费日自动清零 / 扣月租</label>
+        <select id="qAuto">
+          <option value="1">已开启（推荐）</option>
+          <option value="0">已关闭</option>
+        </select>
+      </div>
+      <div class="field"><label>蜂窝流量保护开关（不影响中继/短信）</label>
+        <button id="qCutBtn" class="btn" style="width:100%" onclick="toggleManualCutoff()">读取中...</button>
+      </div>
+    </div>
+    <div class="row2">
+      <button class="btn prim" onclick="saveQuota()">保存全部配置</button>
+      <button class="btn" onclick="syncQuota()">📩 短信同步尝试</button>
+    </div>
+    <div id="qToast" class="toast"></div>
+  </div>
+
+  <!-- 3. Phone-Style Theme & Photo Wallpaper Market (Zero Idle Overhead) -->
+  <div class="card">
+    <h2>🎨 主题与相片壁纸市场 <span id="wpTag" class="tag">读取中</span></h2>
+    <div id="wpSummary" style="font-size:12px;color:#cbd5e1;margin-bottom:10px;line-height:1.5">锁屏：- · 桌面：-</div>
+    <div id="wpGallery" class="wp-grid"></div>
+
+    <div style="border-top:1px solid var(--border);padding-top:12px;margin-top:4px">
+      <div class="row2">
+        <div class="field"><label>添加新相片名称（可选）</label><input id="wpUpName" placeholder="如 我的旅行照"></div>
+        <div class="field">
+          <label>上传后自动应用到</label>
+          <select id="wpUpTarget">
+            <option value="both">锁屏 + 桌面主题</option>
+            <option value="lock">仅设为锁屏</option>
+            <option value="home">仅设为桌面主题</option>
+            <option value="library">仅添加到主题库</option>
+          </select>
+        </div>
+      </div>
+      <div class="row2" style="margin-bottom:12px">
+        <label class="btn ok" style="text-align:center;display:block">
+          ➕ 添加我的相片到主题库
+          <input type="file" accept="image/*" style="display:none" onchange="uploadPhoto(this)">
+        </label>
+        <button class="btn" onclick="setWp('off','both')">🌑 关闭全部壁纸</button>
+      </div>
+    </div>
+
+    <div style="border-top:1px solid var(--border);padding-top:10px">
+      <div style="font-size:12px;color:var(--muted);margin-bottom:6px">✨ 背景无缝融入预设（自动提取相片主色调）</div>
+      <div class="preset-bar">
+        <button class="preset-btn" onclick="applyPreset(82,8,72,4)">✨ 高透融合</button>
+        <button class="preset-btn" onclick="applyPreset(90,4,55,4)">🌤 通透原画</button>
+        <button class="preset-btn" onclick="applyPreset(76,12,88,4)">🧊 极柔磨砂</button>
+        <button class="preset-btn" onclick="applyPreset(45,38,70,1)">🌙 深邃护眼</button>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label>液态玻璃融入底色</label>
+          <select id="wpTint">
+            <option value="4">✨ 无缝融合（自动取相片主色）</option>
+            <option value="0">夜蓝</option>
+            <option value="1">石墨</option>
+            <option value="2">白雾</option>
+            <option value="3">跟随主题色</option>
+          </select>
+        </div>
+        <div class="field"><label>毛玻璃模糊 (0-100)</label><input id="wpBlur" type="number" min="0" max="100" value="46"></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label>玻璃透明 (0-100)</label><input id="wpGlass" type="number" min="0" max="100" value="64"></div>
+        <div class="field"><label>背景暗化 (0-90)</label><input id="wpDim" type="number" min="0" max="90" value="20"></div>
+      </div>
+      <button class="btn prim" onclick="setWp('','style')">保存融合与液态玻璃参数</button>
+    </div>
+    <div id="wpToast" class="toast"></div>
+  </div>
+</div>
+
+<script>
+const API = '/cgi-bin/extras.cgi';
+function showToast(id, msg, err) {
+  const el = document.getElementById(id);
+  el.textContent = msg; el.className = 'toast' + (err ? ' err' : '');
+}
+function toggleChFields() {
+  const ch = document.getElementById('smsCh').value;
+  document.getElementById('fBark').style.display = ch === 'bark' ? '' : 'none';
+  document.getElementById('fTg').style.display = ch === 'telegram' ? '' : 'none';
+  document.getElementById('fWh').style.display = (ch !== 'bark' && ch !== 'telegram') ? '' : 'none';
+}
+async function load() {
+  try {
+    const r = await fetch(API + '?action=status');
+    const d = await r.json();
+    if (!d.ok) return;
+    const s = d.sms;
+    document.getElementById('smsEn').value = String(s.enabled);
+    document.getElementById('smsCh').value = s.channel || 'bark';
+    document.getElementById('smsBark').value = s.bark_url || '';
+    document.getElementById('smsWh').value = s.webhook_url || '';
+    document.getElementById('smsTgT').value = s.tg_token || '';
+    document.getElementById('smsTgC').value = s.tg_chat_id || '';
+    toggleChFields();
+    const st = document.getElementById('smsTag');
+    st.textContent = s.enabled ? '运行中' : '已关闭';
+    st.className = 'tag' + (s.enabled ? ' on' : '');
+    document.getElementById('smsHist').textContent = s.history ? s.history.split('|').filter(Boolean).join('\n') : '暂无推送记录';
+
+    const q = d.quota;
+    window._qCutActive = !!q.cutoff_active;
+    document.getElementById('qTag').textContent = q.cutoff_active ? `${q.sim_oper} · 已断流` : `${q.sim_oper} · ${q.pct}%`;
+    document.getElementById('qTag').className = 'tag' + (q.cutoff_active ? '' : ' on');
+    document.getElementById('qSummary').innerHTML =
+      `卡槽${q.sim_slot} (ICCID尾号 ${q.iccid_tail}) · 号码 <b>${q.sim_phone}</b><br>` +
+      `话费 <b>${q.balance_disp}</b> (月租 ¥${q.monthly_fee}/月 · 距扣费日 ${q.next_bill_date} 剩 ${q.next_bill_days} 天)<br>` +
+      `流量 <b>剩 ${q.rem_gb} GB</b> (已用 ${q.used_gb} / ${q.limit_gb} GB · 预警 ${q.warn_pct}% · 中继已省 ${q.saved_gb} GB)<br>` +
+      `保护状态：<b>${q.cutoff_active ? '🔴 蜂窝已掐断（中继与短信正常）' : '🟢 蜂窝正常通网'}</b> · 最近提醒：${q.last_alert || '无'}`;
+    const rf = d.relay_rf;
+    const rfEl = document.getElementById('rfSummary');
+    if (rf && rf.on) {
+      rfEl.style.display = 'block';
+      rfEl.textContent = `📶 当前中继 ${rf.ssid}：信号 ${rf.rssi} dBm (${rf.qual}) · 速率 ↓${rf.rx_mbps}M/↑${rf.tx_mbps}M · CH${rf.ch} (${rf.width}) · ${rf.ip} → ${rf.gw}`;
+    } else {
+      rfEl.style.display = 'none';
+    }
+    const qf = document.getElementById('qFill');
+    qf.style.width = Math.min(100, Math.max(2, q.pct)) + '%';
+    qf.style.background = (q.cutoff_active || q.pct >= 95) ? '#ff453a' : (q.pct >= (q.warn_pct || 80) ? '#ff9f0a' : '#0a84ff');
+    document.getElementById('qPhone').value = q.sim_phone && q.sim_phone.indexOf('未写入') < 0 ? q.sim_phone : '';
+    document.getElementById('qBal').value = q.balance_raw || '';
+    document.getElementById('qLim').value = q.limit_gb;
+    document.getElementById('qDay').value = q.reset_day;
+    document.getElementById('qFee').value = q.monthly_fee || 0;
+    document.getElementById('qRem').value = q.rem_gb;
+    document.getElementById('qWarn').value = q.warn_pct || 80;
+    document.getElementById('qAutoCut').value = String(q.auto_cutoff ?? 1);
+    document.getElementById('qAuto').value = String(q.auto_sync ?? 1);
+    const cb = document.getElementById('qCutBtn');
+    cb.textContent = q.cutoff_active ? '🟢 手动恢复蜂窝上网' : '🔴 手动立即掐断蜂窝流量';
+    cb.className = 'btn ' + (q.cutoff_active ? 'ok' : '');
+
+    const w = d.wallpaper;
+    const wt = document.getElementById('wpTag');
+    const scMap = { both: '锁屏+桌面', lock: '仅锁屏', home: '仅桌面', split: '锁屏/桌面独立' };
+    wt.textContent = w.on ? (scMap[w.scope] || '已启用') : '未启用';
+    wt.className = 'tag' + (w.on ? ' on' : '');
+    document.getElementById('wpSummary').innerHTML =
+      `🔒 锁屏：<b>${w.lock_name || '未启用'}</b> &nbsp;|&nbsp; 🏠 桌面主题：<b>${w.home_name || '未启用'}</b>` +
+      ` <span style="color:#8e8e93">（静态按需加载 · 平时零内存占用）</span>`;
+    document.getElementById('wpGlass').value = w.glass;
+    document.getElementById('wpDim').value = w.dim;
+    document.getElementById('wpBlur').value = w.blur;
+    document.getElementById('wpTint').value = String(w.tint ?? 4);
+    const gal = document.getElementById('wpGallery');
+    gal.innerHTML = (w.catalog || []).map(item => {
+      const isAct = (item.name === w.lock_name || item.name === w.home_name);
+      const delBtn = item.custom ? `<button class="wp-sm del" style="grid-column:span 3;margin-top:2px" onclick="delWp('${item.id}')">🗑 删除此自定义相片</button>` : '';
+      return `<div class="wp-card${isAct ? ' active' : ''}">
+        <img class="wp-thumb" src="/wallpapers/${encodeURIComponent(item.file)}" loading="lazy" alt="${item.name}">
+        <div class="wp-info"><div class="wp-name">${item.name}</div><div class="wp-tag">${item.tag}</div></div>
+        <div class="wp-acts">
+          <button class="wp-sm" onclick="setWp('${item.id}','lock')">锁屏</button>
+          <button class="wp-sm" onclick="setWp('${item.id}','home')">桌面</button>
+          <button class="wp-sm prim" onclick="setWp('${item.id}','both')">都用</button>
+          ${delBtn}
+        </div>
+      </div>`;
+    }).join('');
+  } catch (e) {}
+}
+async function postForm(params) {
+  const body = new URLSearchParams(params).toString();
+  const r = await fetch(API, { method: 'POST', headers: {'Content-Type': 'application/x-www-form-urlencoded'}, body });
+  return await r.json();
+}
+async function saveSms() {
+  const d = await postForm({
+    action: 'sms_save',
+    enabled: document.getElementById('smsEn').value,
+    channel: document.getElementById('smsCh').value,
+    bark_url: document.getElementById('smsBark').value.trim(),
+    webhook_url: document.getElementById('smsWh').value.trim(),
+    tg_token: document.getElementById('smsTgT').value.trim(),
+    tg_chat_id: document.getElementById('smsTgC').value.trim(),
+  });
+  showToast('smsToast', d.ok ? d.msg : (d.error || '保存失败'), !d.ok);
+  load();
+}
+async function testSms() {
+  showToast('smsToast', '正在发送测试推送...', false);
+  const d = await postForm({ action: 'sms_test' });
+  showToast('smsToast', d.ok ? d.msg : (d.error || '发送失败'), !d.ok);
+  load();
+}
+async function saveQuota() {
+  const d = await postForm({
+    action: 'quota_save',
+    limit_gb: document.getElementById('qLim').value,
+    reset_day: document.getElementById('qDay').value,
+    rem_gb: document.getElementById('qRem').value,
+    warn_pct: document.getElementById('qWarn').value,
+    auto_cutoff: document.getElementById('qAutoCut').value,
+    sim_phone: document.getElementById('qPhone').value.trim(),
+    balance: document.getElementById('qBal').value.trim(),
+    monthly_fee: document.getElementById('qFee').value,
+    auto_sync: document.getElementById('qAuto').value,
+  });
+  showToast('qToast', d.ok ? d.msg : (d.error || '保存失败'), !d.ok);
+  load();
+}
+async function toggleManualCutoff() {
+  const act = window._qCutActive ? 'quota_restore' : 'quota_cutoff';
+  const d = await postForm({ action: act });
+  showToast('qToast', d.ok ? d.msg : (d.error || '操作失败'), !d.ok);
+  load();
+}
+async function syncQuota() {
+  showToast('qToast', '正在向运营商发送免费查流量短信并等待回执...', false);
+  const d = await postForm({ action: 'quota_sync' });
+  showToast('qToast', d.ok ? d.msg : (d.error || '同步失败'), !d.ok);
+  load();
+}
+async function setWp(id, target) {
+  const params = {
+    action: 'wp_select',
+    wp_id: id,
+    target: target || 'both',
+  };
+  if (target === 'style' || !id) {
+    params.glass = document.getElementById('wpGlass').value;
+    params.dim = document.getElementById('wpDim').value;
+    params.blur = document.getElementById('wpBlur').value;
+    params.tint = document.getElementById('wpTint').value;
+  }
+  const d = await postForm(params);
+  showToast('wpToast', d.ok ? d.msg : (d.error || '更新失败'), !d.ok);
+  load();
+}
+async function applyPreset(g, dim, b, t) {
+  document.getElementById('wpGlass').value = g;
+  document.getElementById('wpDim').value = dim;
+  document.getElementById('wpBlur').value = b;
+  document.getElementById('wpTint').value = String(t);
+  await setWp('', 'style');
+}
+async function delWp(id) {
+  const d = await postForm({ action: 'wp_delete', wp_id: id });
+  showToast('wpToast', d.ok ? d.msg : (d.error || '删除失败'), !d.ok);
+  load();
+}
+function uploadPhoto(inp) {
+  const file = inp.files && inp.files[0];
+  if (!file) return;
+  const nm = document.getElementById('wpUpName').value.trim() || file.name.replace(/\.[^.]+$/, '').slice(0, 20);
+  const tgt = document.getElementById('wpUpTarget').value || 'both';
+  showToast('wpToast', '正在自动裁切为 320x480 高清相片并添加到主题库...', false);
+  const img = new Image();
+  img.onload = () => {
+    const cv = document.createElement('canvas');
+    cv.width = 320; cv.height = 480;
+    const ctx = cv.getContext('2d');
+    const s = Math.max(320 / img.width, 480 / img.height);
+    const dw = img.width * s, dh = img.height * s;
+    ctx.drawImage(img, (320 - dw) / 2, (480 - dh) / 2, dw, dh);
+    cv.toBlob(async (blob) => {
+      try {
+        const url = API + '?action=wp_upload&name=' + encodeURIComponent(nm) + '&target=' + encodeURIComponent(tgt);
+        const r = await fetch(url, { method: 'POST', body: blob });
+        const d = await r.json();
+        showToast('wpToast', d.ok ? d.msg : (d.error || '上传失败'), !d.ok);
+        document.getElementById('wpUpName').value = '';
+        inp.value = '';
+        load();
+      } catch (e) { showToast('wpToast', '上传失败', true); }
+    }, 'image/jpeg', 0.92);
+  };
+  img.src = URL.createObjectURL(file);
+}
+load();
+</script>
+</body>
+</html>

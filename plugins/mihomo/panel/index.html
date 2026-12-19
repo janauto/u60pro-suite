@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>U60 Pro 科学上网与 Wi-Fi 中继控制台</title>
+<style>
+  :root {
+    --bg: #000000; --card: rgba(28,28,30,.92); --border: rgba(255,255,255,.1);
+    --text: #f5f5f7; --muted: #8e8e93; --green: #30d158; --blue: #0a84ff;
+    --purple: #bf5af2; --amber: #ff9f0a; --red: #ff453a;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", sans-serif;
+    background: radial-gradient(circle at top right, #1c1936, #000000 58%);
+    color: var(--text); min-height: 100vh; padding: 16px 14px 36px;
+  }
+  .wrap { max-width: 540px; margin: 0 auto; }
+  .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  h1 { font-size: 19px; font-weight: 700; margin: 0; letter-spacing: -.2px; }
+  .pill { font-size: 11px; font-weight: 600; padding: 5px 10px; border-radius: 999px; background: var(--card); border: 1px solid var(--border); color: var(--muted); }
+  .pill.on { color: #30d158; border-color: rgba(48,209,88,.4); background: rgba(48,209,88,.14); }
+  .seg-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 4px; border-radius: 14px; background: rgba(255,255,255,.07); margin-bottom: 14px; }
+  .seg-tab { padding: 9px; border: 0; border-radius: 11px; background: transparent; color: var(--muted); font-size: 14px; font-weight: 600; cursor: pointer; transition: all .18s; }
+  .seg-tab.active { background: rgba(255,255,255,.15); color: #fff; box-shadow: 0 2px 10px rgba(0,0,0,.3); }
+  .pane { display: none; }
+  .pane.active { display: block; }
+  .card {
+    background: var(--card); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--border); border-radius: 18px; padding: 15px; margin-bottom: 12px;
+  }
+  .status-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; }
+  .stat-k { font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+  .stat-v { font-size: 15px; font-weight: 700; }
+  .btn-group { display: flex; flex-direction: column; gap: 9px; }
+  button.mode-btn {
+    width: 100%; text-align: left; padding: 13px 15px; border-radius: 15px; cursor: pointer;
+    border: 1px solid var(--border); background: rgba(255,255,255,.04); color: var(--text);
+    transition: all .16s ease; display: flex; justify-content: space-between; align-items: center;
+  }
+  button.mode-btn:hover { background: rgba(255,255,255,.08); }
+  button.mode-btn:disabled { opacity: .5; cursor: wait; }
+  button.mode-btn.active-res { border-color: var(--purple); background: rgba(191,90,242,.2); }
+  button.mode-btn.active-air { border-color: var(--blue); background: rgba(10,132,255,.18); }
+  button.mode-btn.active-off { border-color: var(--green); background: rgba(48,209,88,.15); }
+  .btn-title { font-size: 15px; font-weight: 600; display: block; margin-bottom: 2px; }
+  .btn-sub { font-size: 12px; color: var(--muted); display: block; line-height: 1.4; }
+  .badge { font-size: 11px; font-weight: 600; padding: 4px 9px; border-radius: 999px; background: rgba(255,255,255,.12); white-space: nowrap; margin-left: 10px; }
+  .tools { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+  .tool-btn, a.tool-btn {
+    display: flex; align-items: center; justify-content: center; gap: 5px;
+    padding: 11px; border-radius: 13px; border: 1px solid var(--border);
+    background: rgba(255,255,255,.06); color: var(--text); text-decoration: none;
+    font-size: 13px; font-weight: 600; cursor: pointer;
+  }
+  .tool-btn.prim { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .tool-btn.danger { background: rgba(255,69,58,.18); border-color: rgba(255,69,58,.4); color: #ff6961; }
+  .tool-btn:disabled { opacity: .5; cursor: wait; }
+  .toast { min-height: 18px; font-size: 12px; text-align: center; margin-top: 8px; color: #64d2ff; }
+  .toast.err { color: #ff6961; }
+  .field { margin-bottom: 10px; }
+  .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
+  .field input, .field select {
+    width: 100%; padding: 10px 12px; border-radius: 11px; border: 1px solid var(--border);
+    background: rgba(255,255,255,.07); color: #fff; font-size: 14px; outline: none;
+  }
+  .net-list { max-height: 220px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+  .net-item {
+    display: flex; justify-content: space-between; align-items: center; padding: 9px 12px;
+    border-radius: 11px; background: rgba(255,255,255,.05); border: 1px solid var(--border); cursor: pointer; font-size: 13px;
+  }
+  .net-item:hover { background: rgba(10,132,255,.18); border-color: rgba(10,132,255,.4); }
+  .net-meta { font-size: 11px; color: var(--muted); }
+  .node-grid {
+    display: flex; flex-direction: column; gap: 6px;
+    max-height: 310px; overflow-y: auto; margin-top: 10px; padding-right: 2px;
+  }
+  .node-btn {
+    width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    padding: 11px 13px; border-radius: 13px; background: rgba(255,255,255,.05);
+    border: 1px solid var(--border); color: var(--text); cursor: pointer; text-align: left; font-size: 13px;
+    transition: background .15s, border-color .15s;
+  }
+  .node-btn:hover { background: rgba(255,255,255,.09); }
+  .node-btn.sel { border-color: var(--purple); background: rgba(191,90,242,.20); }
+  .node-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .node-dot { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,.18); flex-shrink: 0; }
+  .node-btn.sel .node-dot { background: var(--purple); box-shadow: 0 0 8px rgba(191,90,242,.8); }
+  .node-nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+  .ms { font-size: 12px; font-weight: 700; white-space: nowrap; padding: 3px 9px; border-radius: 999px; background: rgba(255,255,255,.08); color: var(--muted); flex-shrink: 0; }
+  .ms.fast { color: #30d158; background: rgba(48,209,88,.15); }
+  .ms.mid  { color: #ff9f0a; background: rgba(255,159,10,.17); }
+  .ms.slow { color: #ff453a; background: rgba(255,69,58,.17); }
+  .saved-row { display: flex; gap: 6px; margin-top: 8px; }
+  .footer { text-align: center; font-size: 11px; color: var(--muted); margin-top: 10px; line-height: 1.5; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="header">
+    <h1>U60 Pro 便携控制台</h1>
+    <span id="statePill" class="pill">检测中...</span>
+  </div>
+
+  <div class="seg-tabs" style="grid-template-columns:1fr 1fr 1fr">
+    <button class="seg-tab active" id="tabVpn" onclick="switchTab('vpn')">🚀 科学上网</button>
+    <button class="seg-tab" id="tabRelay" onclick="switchTab('relay')">📶 Wi-Fi 中继</button>
+    <a class="seg-tab" href="/extras.html" style="text-align:center;text-decoration:none">✨ 插件中心</a>
+  </div>
+
+  <!-- TAB 1: VPN -->
+  <div id="paneVpn" class="pane active">
+    <div class="card">
+      <div class="status-grid">
+        <div><div class="stat-k">当前模式</div><div id="curMode" class="stat-v">-</div></div>
+        <div><div class="stat-k">内核内存</div><div id="memVal" class="stat-v">-</div></div>
+        <div><div class="stat-k">机场节点</div><div id="nodeVal" class="stat-v">-</div></div>
+      </div>
+      <div id="toast" class="toast"></div>
+    </div>
+
+    <div class="card">
+      <div class="btn-group">
+        <button id="btnRes" class="mode-btn" onclick="act('residential')">
+          <div>
+            <span class="btn-title">🏠 定制静态住宅 IP 模式</span>
+            <span class="btn-sub">国内直连 · YouTube 走前置 · AI/海外全走台湾住宅 IP</span>
+          </div>
+          <span id="tagRes" class="badge">启用</span>
+        </button>
+
+        <button id="btnAir" class="mode-btn" onclick="act('airport')">
+          <div>
+            <span class="btn-title">✈️ 前置机场直连模式</span>
+            <span class="btn-sub">国内直连 · 海外直走前置机场（不套住宅 IP，看剧更快）</span>
+          </div>
+          <span id="tagAir" class="badge">启用</span>
+        </button>
+
+        <button id="btnOff" class="mode-btn" onclick="act('stop')">
+          <div>
+            <span class="btn-title">🛑 关闭代理（纯直连 · 最省电）</span>
+            <span class="btn-sub">停止内核并清空转发规则，零额外耗电</span>
+          </div>
+          <span id="tagOff" class="badge">关闭</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+        <div>
+          <strong style="font-size:14px">✈️ 前置中转节点</strong>
+          <div id="nodeMeta" style="font-size:11px;color:var(--muted);margin-top:2px">读取中...</div>
+        </div>
+        <button class="tool-btn prim" style="padding:7px 12px;font-size:12px" id="btnTestNodes" onclick="testNodes()">⚡ 一键测速</button>
+      </div>
+      <div id="nodeGrid" class="node-grid"></div>
+      <div id="nodeToast" class="toast"></div>
+    </div>
+
+    <div class="card">
+      <div class="tools">
+        <a class="tool-btn" id="clashUiLink" href="http://192.168.0.1:9091/ui/" target="_blank">📊 Clash 完整面板</a>
+        <button class="tool-btn" onclick="act('update_sub')">🔄 更新机场订阅</button>
+        <button class="tool-btn" id="btnAuto" onclick="toggleAuto()">⚡ 开机自启：-</button>
+        <a class="tool-btn" id="openUiLink" href="http://192.168.0.1:8080/">📱 返回高级后台</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: Wi-Fi Relay -->
+  <div id="paneRelay" class="pane">
+    <div class="card">
+      <div class="status-grid">
+        <div><div class="stat-k">中继状态</div><div id="rState" class="stat-v">-</div></div>
+        <div><div class="stat-k">上游 IP</div><div id="rIp" class="stat-v">-</div></div>
+        <div><div class="stat-k">信号强度</div><div id="rSig" class="stat-v">-</div></div>
+      </div>
+      <div id="rToast" class="toast"></div>
+      <div style="margin-top:10px;display:none" id="rDiscWrap">
+        <button class="tool-btn danger" style="width:100%" onclick="relayDisconnect()">🔌 断开 Wi-Fi 中继（切回 5G 手机卡）</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <strong style="font-size:14px">连接上游 Wi-Fi（可选搭配科学上网）</strong>
+        <button class="tool-btn" style="padding:6px 11px;font-size:12px" id="btnScan" onclick="relayScan()">🔍 扫描周边</button>
+      </div>
+      <div id="netList" class="net-list" style="display:none"></div>
+
+      <div class="field" style="margin-top:10px">
+        <label>上游 Wi-Fi 名称（SSID，可点击上方扫描结果自动填入）</label>
+        <input id="inSsid" placeholder="输入或选择周边 Wi-Fi 名称">
+      </div>
+      <div class="field">
+        <label>Wi-Fi 密码（无密码开放 Wi-Fi 请留空）</label>
+        <input id="inPsk" type="password" placeholder="输入上游 Wi-Fi 密码">
+      </div>
+      <div class="field">
+        <label>中继频段（另一频段将保持为本机热点供手机连接）</label>
+        <select id="inBand">
+          <option value="5">5 GHz 上游 Wi-Fi（本机保留 2.4G 热点 + USB）</option>
+          <option value="2">2.4 GHz 上游 Wi-Fi（本机保留 5G Wi-Fi 7 热点 + USB）</option>
+        </select>
+      </div>
+      <button class="tool-btn prim" style="width:100%" id="btnConn" onclick="relayConnect()">📶 连接上游 Wi-Fi 开始中继</button>
+      <div class="footer">开启中继后，再切换「科学上网」任一模式，所有连入本机的设备都会走上游 Wi-Fi 科学上网，不消耗手机卡流量。</div>
+    </div>
+
+    <div class="card" id="savedCard" style="display:none">
+      <strong style="font-size:14px">已保存的上游 Wi-Fi（点击一键重连）</strong>
+      <div id="savedList"></div>
+    </div>
+  </div>
+
+  <div class="footer">
+    Mihomo v1.19.35 + Wi-Fi 中继 · 仅存 /data，零改原厂底层 · 订阅更新：<span id="subTime">-</span>
+  </div>
+</div>
+
+<script>
+const host = location.hostname || '192.168.0.1';
+document.getElementById('clashUiLink').href = 'http://' + host + ':9091/ui/';
+document.getElementById('openUiLink').href = 'http://' + host + ':8080/';
+
+let curAutostart = false;
+
+function switchTab(t) {
+  document.getElementById('tabVpn').classList.toggle('active', t === 'vpn');
+  document.getElementById('tabRelay').classList.toggle('active', t === 'relay');
+  document.getElementById('paneVpn').classList.toggle('active', t === 'vpn');
+  document.getElementById('paneRelay').classList.toggle('active', t === 'relay');
+  if (t === 'relay') refreshRelay();
+}
+
+function render(s) {
+  curAutostart = !!s.autostart;
+  const pill = document.getElementById('statePill');
+  const btnRes = document.getElementById('btnRes');
+  const btnAir = document.getElementById('btnAir');
+  const btnOff = document.getElementById('btnOff');
+  btnRes.className = 'mode-btn'; btnAir.className = 'mode-btn'; btnOff.className = 'mode-btn';
+  document.getElementById('tagRes').textContent = '启用';
+  document.getElementById('tagAir').textContent = '启用';
+  document.getElementById('tagOff').textContent = '关闭';
+
+  if (s.running && s.mode === 'residential') {
+    pill.textContent = '● 静态住宅 IP'; pill.className = 'pill on';
+    document.getElementById('curMode').textContent = '🏠 静态住宅';
+    btnRes.classList.add('active-res'); document.getElementById('tagRes').textContent = '当前';
+  } else if (s.running && s.mode === 'airport') {
+    pill.textContent = '● 前置机场'; pill.className = 'pill on';
+    document.getElementById('curMode').textContent = '✈️ 前置机场';
+    btnAir.classList.add('active-air'); document.getElementById('tagAir').textContent = '当前';
+  } else {
+    pill.textContent = '○ 纯直连省电'; pill.className = 'pill';
+    document.getElementById('curMode').textContent = '🛑 已关闭';
+    btnOff.classList.add('active-off'); document.getElementById('tagOff').textContent = '当前';
+  }
+  document.getElementById('memVal').textContent = s.running ? (s.mem_mb + ' MB') : '0 MB';
+  document.getElementById('nodeVal').textContent = s.nodes + ' 个';
+  document.getElementById('subTime').textContent = s.sub_updated || '-';
+  document.getElementById('btnAuto').textContent = '⚡ 开机自启：' + (curAutostart ? '开' : '关(省电)');
+}
+
+async function refresh() {
+  try {
+    const r = await fetch('/cgi-bin/proxy.cgi?action=status');
+    render(await r.json());
+  } catch (e) {}
+}
+
+async function act(action) {
+  const t = document.getElementById('toast');
+  t.className = 'toast'; t.textContent = '正在执行...';
+  document.querySelectorAll('#paneVpn button').forEach(b => b.disabled = true);
+  try {
+    const r = await fetch('/cgi-bin/proxy.cgi?action=' + encodeURIComponent(action));
+    const d = await r.json();
+    if (d.ok) { if (d.status) render(d.status); t.textContent = '✓ ' + d.msg; refreshNodes(); }
+    else { t.textContent = '✗ ' + (d.error || '操作失败'); t.className = 'toast err'; }
+  } catch (e) { t.textContent = '✗ ' + e; t.className = 'toast err'; }
+  finally { document.querySelectorAll('#paneVpn button').forEach(b => b.disabled = false); }
+}
+
+function renderNodes(d) {
+  const meta = document.getElementById('nodeMeta');
+  const grid = document.getElementById('nodeGrid');
+  if (!d || !d.nodes) return;
+  const cur = d.current === '⚡ 自动测速' && d.auto_now ? `⚡ 自动测速 → ${d.auto_now}` : (d.current || '未启动');
+  const rd = d.res_delay > 0 ? ` · 台湾住宅 ${d.res_delay}ms` : (d.res_delay < 0 ? ' · 台湾住宅 超时' : '');
+  const ts = d.tested_at ? ` · 测速 ${d.tested_at}` : '';
+  meta.textContent = (d.running ? `当前：${cur}${rd}${ts}` : '代理未运行，启动上方任意模式后可切换与测速');
+  grid.innerHTML = d.nodes.map(n => {
+    let cls = 'ms', txt = '待测';
+    if (n.delay > 0) {
+      txt = n.delay + 'ms';
+      cls = n.delay < 120 ? 'ms fast' : (n.delay < 260 ? 'ms mid' : 'ms slow');
+    } else if (n.delay < 0) {
+      txt = '超时'; cls = 'ms slow';
+    }
+    const sel = n.selected ? ' sel' : '';
+    const esc = n.name.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+    return `<button class="node-btn${sel}" onclick="selectNode('${esc}')" ${d.running ? '' : 'disabled'}><span class="node-left"><span class="node-dot"></span><span class="node-nm">${n.name}</span></span><span class="${cls}">${txt}</span></button>`;
+  }).join('');
+}
+
+async function refreshNodes() {
+  try {
+    const r = await fetch('/cgi-bin/proxy.cgi?action=nodes');
+    renderNodes(await r.json());
+  } catch (e) {}
+}
+
+async function testNodes() {
+  const btn = document.getElementById('btnTestNodes');
+  const t = document.getElementById('nodeToast');
+  btn.disabled = true; t.className = 'toast'; t.textContent = '正在并发测速全部前置节点 + 台湾住宅 IP（约 3 秒）...';
+  try {
+    const r = await fetch('/cgi-bin/proxy.cgi?action=test_delays');
+    const d = await r.json();
+    if (d.ok) { if (d.data) renderNodes(d.data); t.textContent = '✓ ' + d.msg; }
+    else { t.textContent = '✗ ' + (d.error || '测速失败'); t.className = 'toast err'; }
+  } catch (e) { t.textContent = '✗ ' + e; t.className = 'toast err'; }
+  finally { btn.disabled = false; }
+}
+
+async function selectNode(name) {
+  const t = document.getElementById('nodeToast');
+  t.className = 'toast'; t.textContent = '正在切换前置节点：' + name + ' ...';
+  try {
+    const body = 'action=select_node&node=' + encodeURIComponent(name);
+    const r = await fetch('/cgi-bin/proxy.cgi', { method: 'POST', headers: {'Content-Type':'application/x-www-form-urlencoded'}, body });
+    const d = await r.json();
+    if (d.ok) { if (d.data) renderNodes(d.data); t.textContent = '✓ ' + d.msg; }
+    else { t.textContent = '✗ ' + (d.error || '切换失败'); t.className = 'toast err'; }
+  } catch (e) { t.textContent = '✗ ' + e; t.className = 'toast err'; }
+}
+
+function toggleAuto() { act(curAutostart ? 'autostart_off' : 'autostart_on'); }
+
+function renderRelay(s) {
+  document.getElementById('rState').textContent = s.connected ? ('📶 ' + s.ssid) : '5G 蜂窝直连';
+  document.getElementById('rIp').textContent = s.connected ? s.ip : '-';
+  document.getElementById('rSig').textContent = s.connected ? (s.signal + ' dBm') : '-';
+  document.getElementById('rDiscWrap').style.display = s.connected ? 'block' : 'none';
+  const card = document.getElementById('savedCard');
+  const box = document.getElementById('savedList');
+  if (s.saved && s.saved.length) {
+    card.style.display = 'block';
+    box.innerHTML = s.saved.map(p =>
+      `<div class="saved-row">
+         <button class="tool-btn" style="flex:1" onclick="relayConnectSaved('${p.id}')">📶 连接 ${p.ssid} (${p.band}G)</button>
+         <button class="tool-btn danger" style="width:54px" onclick="relayDelSaved('${p.id}')">删</button>
+       </div>`
+    ).join('');
+  } else {
+    card.style.display = 'none';
+  }
+}
+
+async function refreshRelay() {
+  try {
+    const r = await fetch('/cgi-bin/relay.cgi?action=status');
+    renderRelay(await r.json());
+  } catch (e) {}
+}
+
+async function relayScan() {
+  const t = document.getElementById('rToast');
+  const btn = document.getElementById('btnScan');
+  btn.disabled = true; t.className = 'toast'; t.textContent = '正在无损扫描周边 Wi-Fi...';
+  try {
+    const r = await fetch('/cgi-bin/relay.cgi?action=scan');
+    const d = await r.json();
+    const decodeSsid = str => {
+      try {
+        const bytes = [];
+        for (let i = 0; i < str.length; i++) {
+          if (str[i] === '\\' && str[i+1] === 'x' && /^[0-9a-fA-F]{2}$/.test(str.slice(i+2, i+4))) {
+            bytes.push(parseInt(str.slice(i+2, i+4), 16)); i += 3;
+          } else { bytes.push(str.charCodeAt(i)); }
+        }
+        return new TextDecoder('utf-8').decode(new Uint8Array(bytes));
+      } catch (e) { return str; }
+    };
+    const list = (d.networks || []).map(n => ({...n, ssid: decodeSsid(n.ssid)})).sort((a,b) => b.signal - a.signal);
+    const box = document.getElementById('netList');
+    if (!list.length) { t.textContent = '未扫描到可用 Wi-Fi，请重试'; return; }
+    box.style.display = 'flex';
+    box.innerHTML = list.map(n =>
+      `<div class="net-item" onclick="pickNet(${JSON.stringify(n.ssid).replace(/"/g,'&quot;')},${n.band})">
+         <span>${n.ssid}</span>
+         <span class="net-meta">${n.band}GHz · ${n.signal}dBm · ${n.sec}</span>
+       </div>`
+    ).join('');
+    t.textContent = '✓ 扫描到 ' + list.length + ' 个 Wi-Fi，点击自动填入';
+  } catch (e) { t.textContent = '✗ 扫描失败：' + e; t.className = 'toast err'; }
+  finally { btn.disabled = false; }
+}
+
+function pickNet(ssid, band) {
+  document.getElementById('inSsid').value = ssid;
+  document.getElementById('inBand').value = String(band);
+  document.getElementById('inPsk').focus();
+}
+
+async function relayConnect() {
+  const ssid = document.getElementById('inSsid').value.trim();
+  const psk = document.getElementById('inPsk').value;
+  const band = document.getElementById('inBand').value;
+  if (!ssid) { document.getElementById('rToast').textContent = '请先输入或选择上游 Wi-Fi 名称'; return; }
+  const t = document.getElementById('rToast');
+  const btn = document.getElementById('btnConn');
+  btn.disabled = true; t.className = 'toast'; t.textContent = '正在连接上游 Wi-Fi 并配置中继路由（约 5–20 秒）...';
+  try {
+    const body = 'action=connect&band=' + encodeURIComponent(band) + '&ssid=' + encodeURIComponent(ssid) + '&psk=' + encodeURIComponent(psk);
+    const r = await fetch('/cgi-bin/relay.cgi', { method: 'POST', headers: {'Content-Type':'application/x-www-form-urlencoded'}, body });
+    const d = await r.json();
+    if (d.ok) { renderRelay(d.status); t.textContent = '✓ ' + d.msg; }
+    else { t.textContent = '✗ ' + (d.error || '连接失败'); t.className = 'toast err'; }
+  } catch (e) { t.textContent = '✗ ' + e; t.className = 'toast err'; }
+  finally { btn.disabled = false; }
+}
+
+async function relayConnectSaved(id) {
+  const t = document.getElementById('rToast');
+  t.className = 'toast'; t.textContent = '正在重连已保存的上游 Wi-Fi...';
+  try {
+    const r = await fetch('/cgi-bin/relay.cgi?action=connect_saved&id=' + encodeURIComponent(id));
+    const d = await r.json();
+    if (d.ok) { renderRelay(d.status); t.textContent = '✓ ' + d.msg; }
+    else { t.textContent = '✗ ' + (d.error || '重连失败'); t.className = 'toast err'; }
+  } catch (e) { t.textContent = '✗ ' + e; t.className = 'toast err'; }
+}
+
+async function relayDelSaved(id) {
+  const r = await fetch('/cgi-bin/relay.cgi?action=delete_saved&id=' + encodeURIComponent(id));
+  const d = await r.json();
+  if (d.status) renderRelay(d.status);
+}
+
+async function relayDisconnect() {
+  const t = document.getElementById('rToast');
+  t.className = 'toast'; t.textContent = '正在断开中继并恢复双频热点...';
+  try {
+    const r = await fetch('/cgi-bin/relay.cgi?action=disconnect');
+    const d = await r.json();
+    if (d.ok) { renderRelay(d.status); t.textContent = '✓ ' + d.msg; }
+  } catch (e) { t.textContent = '✗ ' + e; t.className = 'toast err'; }
+}
+
+refresh();
+refreshNodes();
+refreshRelay();
+setInterval(refresh, 8000);
+</script>
+</body>
+</html>

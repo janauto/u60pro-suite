@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <link rel="stylesheet" href="style.css">
+  <title>套餐与话费</title>
+  <meta name="devui-desc" content="手机号 · 话费余额 · 扣费日 · 流量">
+  <meta name="devui-icon" content="量">
+  <meta name="devui-tint" content="amber">
+  <meta name="devui-requires" content="/data/plugins/quota/quota.sh">
+</head>
+<body>
+  {{XS_STATECSS}}
+  <div class="xneed-{{XS_API}}">
+    <!-- Card 1: SIM Number + Carrier + Balance + Billing Day -->
+    <div class="card {{XS_BUSY}}">
+      <div class="xhead">
+        <span class="xstate r ok">{{X_OPER}}</span>
+        <span class="xbig">{{X_PHONE}}</span>
+        <span class="xsub">卡槽 {{X_SLOT}} · ICCID 尾号 {{X_ICCID}}</span>
+      </div>
+      <div class="xline">话费余额 · 月租<span class="r">{{X_BAL}} · ¥{{X_FEE}}/月</span></div>
+      <div class="xline">每月扣费日<span class="r">每月 {{X_RDAY}} 号 (剩 {{X_NBDAYS}} 天 · {{X_NBDATE}})</span></div>
+      <div class="xline">同步状态<span class="r">{{X_SYNC_NOTE}}</span></div>
+      <div class="svc-grid">
+        <a href="act:x:sync" class="svc-btn svc-wide svc-primary">发短信同步流量与话费</a>
+      </div>
+    </div>
+
+    <!-- Card 2: Monthly Cellular Quota Progress + Cutoff Protection -->
+    <div class="card {{XS_BUSY}}">
+      <div class="xhead">
+        <span class="xstate r {{X_STATECLASS}}">{{X_PCT_BADGE}}</span>
+        <span class="xbig">剩余 {{X_REM}} GB</span>
+        <span class="xsub">已用 {{X_USED}} / {{X_LIMIT}} GB · 中继已省 {{X_SAVED}} GB</span>
+      </div>
+      <div class="qbar-bg"><span class="qbar-fill {{X_BARCLS}}" style="width:{{X_PCT}}%"></span></div>
+      <div class="xline">蜂窝上网状态<span class="r">{{X_CUT_STATE}}</span></div>
+      <div class="xline">预警阈值 · 提醒<span class="r">{{X_WARN}}% · {{X_LAST_ALERT}}</span></div>
+      <a href="act:x:cutofftoggle" class="row">
+        <span class="lab">用尽自动掐断蜂窝<span class="st">{{X_AUTOCUT_DESC}}</span></span>
+        <span class="ctrl"><span class="sw {{X_AUTOCUT_CLS}}"><span class="sw-track"></span><span class="kn"></span></span></span>
+      </a>
+      <div class="svc-grid">
+        <a href="act:x:{{X_CUT_ACT}}" class="svc-btn svc-wide {{X_CUT_BTNCLS}}">{{X_CUT_BTN}}</a>
+      </div>
+      <a href="act:x:autosync" class="row">
+        <span class="lab">每月1号清零/自动同步<span class="st">{{X_AUTO_DESC}}</span></span>
+        <span class="ctrl"><span class="sw {{X_AUTO_CLS}}"><span class="sw-track"></span><span class="kn"></span></span></span>
+      </a>
+    </div>
+
+    <!-- Card 3: Quick Presets -->
+    <div class="card {{XS_BUSY}}">
+      <div class="title">流量通知预警阈值</div>
+      <div class="qchips">
+        <a href="act:x:warn70" class="qchip {{X_W70}}">70%</a>
+        <a href="act:x:warn80" class="qchip {{X_W80}}">80%</a>
+        <a href="act:x:warn90" class="qchip {{X_W90}}">90%</a>
+        <a href="act:x:warn95" class="qchip {{X_W95}}">95%</a>
+      </div>
+      <div class="title" style="margin-top:8px">套餐上限 (GB)</div>
+      <div class="qchips">
+        <a href="act:x:lim100" class="qchip {{X_L100}}">100G</a>
+        <a href="act:x:lim200" class="qchip {{X_L200}}">200G</a>
+        <a href="act:x:lim230" class="qchip {{X_L230}}">230G</a>
+        <a href="act:x:lim300" class="qchip {{X_L300}}">300G</a>
+        <a href="act:x:lim500" class="qchip {{X_L500}}">500G</a>
+      </div>
+      <div class="title" style="margin-top:8px">每月扣费 / 清零日</div>
+      <div class="qchips">
+        <a href="act:x:day1" class="qchip {{X_D1}}">1号</a>
+        <a href="act:x:day5" class="qchip {{X_D5}}">5号</a>
+        <a href="act:x:day10" class="qchip {{X_D10}}">10号</a>
+        <a href="act:x:day15" class="qchip {{X_D15}}">15号</a>
+        <a href="act:x:day25" class="qchip {{X_D25}}">25号</a>
+      </div>
+      <div class="title" style="margin-top:8px">快速微调已用流量</div>
+      <div class="qchips">
+        <a href="act:x:sub5" class="qchip">-5G</a>
+        <a href="act:x:sub1" class="qchip">-1G</a>
+        <a href="act:x:add1" class="qchip">+1G</a>
+        <a href="act:x:add5" class="qchip">+5G</a>
+        <a href="act:x:add10" class="qchip">+10G</a>
+      </div>
+      <div class="svc-grid">
+        <a href="act:xc:reset" class="svc-btn svc-wide svc-danger">重置本月流量统计（双击确认）</a>
+      </div>
+      <div class="xnote">精细调整剩余流量/话费/阈值可访问 192.168.0.1:9092/extras.html；断流仅切断蜂窝卡，中继与短信均正常</div>
+    </div>
+  </div>
+</body>
+</html>

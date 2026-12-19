@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <link rel="stylesheet" href="style.css">
+  <title>Wi-Fi 中继</title>
+  <meta name="devui-desc" content="信号强度 · 速率 · 选网输密码">
+  <meta name="devui-icon" content="中">
+  <meta name="devui-tint" content="blue">
+  <meta name="devui-requires" content="/data/plugins/wifi-relay/relay.sh">
+</head>
+<body>
+  {{XS_STATECSS}}
+  <div class="xneed-{{XS_API}}">
+    <div class="xtabs">
+      <a href="act:xv:main" class="xtab {{XS_VIEW:main}}">状态</a>
+      <a href="act:xv:scan" class="xtab {{XS_VIEW:scan}}">选Wi-Fi</a>
+      <a href="act:xv:pass" class="xtab {{XS_VIEW:pass}}">输密码</a>
+    </div>
+
+    <!-- TAB 1: Status + Live RF Telemetry + Saved Wi-Fi -->
+    <div class="xview {{XS_VIEW:main}}">
+      <div class="card {{XS_BUSY}}">
+        <div class="xhead">
+          <span class="xstate r {{X_STATECLASS}}">{{X_STATE}}</span>
+          <span class="xbig">{{X_HEADLINE}}</span>
+          <span class="xsub">{{X_SUBLINE}}</span>
+        </div>
+        <div class="qbar-bg"><span class="qbar-fill {{X_SIG_CLS}}" style="width:{{X_SIG_PCT}}%"></span></div>
+        <div class="xline">信号强度<span class="r">{{X_SIG}} · {{X_QUAL}}</span></div>
+        <div class="xline">协商速率 (收/发)<span class="r">{{X_RATE}}</span></div>
+        <div class="xline">信道 · 频宽 · 功率<span class="r">{{X_CHINFO}}</span></div>
+        <div class="xline">本机 / 上游网关<span class="r">{{X_IPGW}}</span></div>
+        <div class="xline">科学上网 · 已省卡流<span class="r ok">{{X_VPN_SHORT}} · {{X_SAVED}}</span></div>
+        <div class="svc-grid">
+          <a href="{{X_MAIN_ACT}}" class="svc-btn svc-wide {{X_MAIN_CLS}}">{{X_MAIN_LBL}}</a>
+        </div>
+      </div>
+
+      <div class="card {{XS_BUSY}}">
+        <div class="title">已保存 Wi-Fi<a href="act:xv:scan" class="rev r">扫描新网 ›</a></div>
+        <div class="xlist">{{X_SAVED_HTML}}</div>
+        <div class="svc-log">{{XS_LOG}}</div>
+      </div>
+    </div>
+
+    <!-- TAB 2: Live Wi-Fi Scanner -->
+    <div class="xview {{XS_VIEW:scan}}">
+      <div class="card {{XS_BUSY}}">
+        <div class="title">周边 Wi-Fi<a href="act:x:scan" class="rev r">重新扫描</a></div>
+        <div class="xnote">已选：<b>{{X_SEL_SSID}}</b> ({{X_SEL_BAND}}G) · 选好后点顶部「输密码」</div>
+        <div class="xlist">{{X_SCAN_HTML}}</div>
+        <div class="svc-grid svc-secondary">
+          <a href="act:x:pg:prev" class="svc-btn">上一页 ({{X_PG_INFO}})</a>
+          <a href="act:x:pg:next" class="svc-btn">下一页</a>
+        </div>
+        <div class="svc-grid">
+          <a href="act:xv:pass" class="svc-btn svc-wide svc-primary">去输入密码 / 连接 ›</a>
+        </div>
+        <div class="svc-log">{{XS_LOG}}</div>
+      </div>
+    </div>
+
+    <!-- TAB 3: On-Screen Touch Keyboard & Connect -->
+    <div class="xview {{XS_VIEW:pass}}">
+      <div class="card {{XS_BUSY}}">
+        <div class="title">{{X_SEL_SSID}} <span class="r muted">{{X_SEL_BAND}}GHz</span></div>
+        <div class="kb-box">{{X_PWD_DISP}}</div>
+        <div class="seg seg4 kb-tabs">
+          <a href="act:x:kb:low" class="segc {{X_KB_LOW}}">abc</a>
+          <a href="act:x:kb:up" class="segc {{X_KB_UP}}">ABC</a>
+          <a href="act:x:kb:num" class="segc {{X_KB_NUM}}">123</a>
+          <a href="act:x:kb:sym" class="segc {{X_KB_SYM}}">#+=</a>
+        </div>
+        {{X_KB_HTML}}
+        <div class="svc-grid">
+          <a href="act:x:eye" class="svc-btn">{{X_EYE_LBL}}</a>
+          <a href="act:x:go" class="svc-btn svc-primary">立即连接</a>
+        </div>
+        <div class="svc-log">{{XS_LOG}}</div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

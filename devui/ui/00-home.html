@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="UTF-8"><link rel="stylesheet" href="style.css"></head>
+<body class="{{THEME}} home-bento {{UPLINK_CLASS}}">
+  {{STATUSBAR}}
+
+  <!-- Hero Uplink & Speed Dashboard Card (Distinct Emerald Unlimited vs Blue/Amber Metered) -->
+  <div class="hb-hero {{UPLINK_CLASS}}">
+    <div class="hb-htop-bar">
+      <span class="hb-pill {{UPLINK_CLASS}}">{{UPLINK_BADGE}}</span>
+      <span class="hb-hic {{UPLINK_CLASS}}" id="ic-uplink-hero"></span>
+      <div class="hb-htxt">
+        <div class="hb-hmode">{{UPLINK_MODE}}</div>
+        <div class="hb-htitle">{{UPLINK_TITLE}}</div>
+      </div>
+    </div>
+
+    <table class="hb-speeds"><tr>
+      <td class="hb-sp-td">
+        <div class="hb-splbl">{{DN_LBL}}</div>
+        <div class="hb-spval dn">↓ {{RXSPEED}}</div>
+      </td>
+      <td class="hb-sp-gap"></td>
+      <td class="hb-sp-td">
+        <div class="hb-splbl">{{UP_LBL}}</div>
+        <div class="hb-spval up">↑ {{TXSPEED}}</div>
+      </td>
+    </tr></table>
+
+    <a href="{{QUOTA_ACT}}" class="hb-qwrap">
+      <table class="hb-qbar {{UPLINK_CLASS}}"><tr>
+        <td class="hb-ql">{{QUOTA_LINE}}</td>
+        <td class="hb-qr">{{QUOTA_RIGHT}}</td>
+      </tr></table>
+      <div class="hb-qtrack"><span class="hb-qfill {{QUOTA_BAR_CLS}}" style="width:{{QUOTA_PCT}}%"></span></div>
+    </a>
+  </div>
+
+  <!-- Primary Dual Bento Tiles: VPN + Wi-Fi Relay -->
+  <table class="hb-grid2"><tr>
+    <td class="hb-g2-col">
+      <a href="act:func:vpn.html" class="hb-card-big {{VPN_CLASS}}">
+        <div class="hb-ctop-bar">
+          <span class="hb-stag {{VPN_CLASS}}">{{VPN_BADGE}}</span>
+          <span class="hb-cic ic-vpn {{VPN_CLASS}}" id="home-ic-vpn"></span>
+        </div>
+        <div class="hb-cname">科学上网</div>
+        <div class="hb-csub">{{VPN_TILE_SUB}}</div>
+      </a>
+    </td>
+    <td class="hb-g2-gap"></td>
+    <td class="hb-g2-col">
+      <a href="act:func:relay.html" class="hb-card-big {{UPLINK_CLASS}}">
+        <div class="hb-ctop-bar">
+          <span class="hb-stag {{UPLINK_CLASS}}">{{RELAY_BADGE}}</span>
+          <span class="hb-cic ic-rel {{UPLINK_CLASS}}" id="home-ic-relay"></span>
+        </div>
+        <div class="hb-cname">Wi-Fi 中继</div>
+        <div class="hb-csub">{{UPLINK_TILE_SUB}}</div>
+      </a>
+    </td>
+  </tr></table>
+
+  <!-- Secondary 2x2 Airy Quick Action Tiles -->
+  <table class="hb-grid2 hb-grid-sm"><tr>
+    <td class="hb-g2-col">
+      <a href="act:sub:wifi.html" class="hb-card-sm">
+        <table class="hb-sm-tbl"><tr>
+          <td class="hb-sm-ic"><span class="hb-cic sm ic-w" id="home-ic-wifi"></span></td>
+          <td class="hb-sm-tx">
+            <div class="hb-sm-name">热点 Wi-Fi</div>
+            <div class="hb-sm-sub">{{CLIENTS_SUB}}</div>
+          </td>
+        </tr></table>
+      </a>
+    </td>
+    <td class="hb-g2-gap"></td>
+    <td class="hb-g2-col">
+      <a href="act:sub:sms.html" class="hb-card-sm">
+        <table class="hb-sm-tbl"><tr>
+          <td class="hb-sm-ic"><span class="hb-cic sm ic-m" id="home-ic-sms"></span></td>
+          <td class="hb-sm-tx">
+            <div class="hb-sm-name">短信收件</div>
+            <div class="hb-sm-sub">{{SMS_TILE_SUB}}</div>
+          </td>
+        </tr></table>
+      </a>
+    </td>
+  </tr></table>
+
+  <table class="hb-grid2 hb-grid-sm"><tr>
+    <td class="hb-g2-col">
+      <a href="act:page:1" class="hb-card-sm">
+        <table class="hb-sm-tbl"><tr>
+          <td class="hb-sm-ic"><span class="hb-cic sm ic-g" id="home-ic-sig"></span></td>
+          <td class="hb-sm-tx">
+            <div class="hb-sm-name">信号与锁频</div>
+            <div class="hb-sm-sub">{{CELL_TILE_SUB}}</div>
+          </td>
+        </tr></table>
+      </a>
+    </td>
+    <td class="hb-g2-gap"></td>
+    <td class="hb-g2-col">
+      <a href="act:sub:control.html" class="hb-card-sm">
+        <table class="hb-sm-tbl"><tr>
+          <td class="hb-sm-ic"><span class="hb-cic sm ic-c" id="home-ic-sys"></span></td>
+          <td class="hb-sm-tx">
+            <div class="hb-sm-name">快捷控制</div>
+            <div class="hb-sm-sub">{{BAT_SUB}}</div>
+          </td>
+        </tr></table>
+      </a>
+    </td>
+  </tr></table>
+
+  {{TOAST}}
+  {{DOTS}}
+</body>
+</html>

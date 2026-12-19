@@ -1,0 +1,28 @@
+# Build outputs & toolchains
+devui/u60pro-devui.arm64
+devui/build*/
+devui/tools/
+devui/fonts/
+
+# Private secrets, subscriptions & device backups (NEVER commit!)
+*.env
+!*.env.example
+sub_url.txt
+sub_raw.yaml
+config_residential.yaml
+config_airport.yaml
+config.yaml
+quota.conf
+state.env
+*.prof
+backups/
+
+# Large third-party binaries downloaded at deploy time
+plugins/mihomo/mihomo
+plugins/mihomo/geo/
+plugins/mihomo/ui/
+
+# macOS / editor noise
+.DS_Store
+._*
+*.swp

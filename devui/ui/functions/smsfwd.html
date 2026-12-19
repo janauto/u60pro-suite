@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <link rel="stylesheet" href="style.css">
+  <title>短信转发</title>
+  <meta name="devui-desc" content="Bark · 飞书 · 微信实时推送">
+  <meta name="devui-icon" content="推">
+  <meta name="devui-tint" content="green">
+  <meta name="devui-requires" content="/data/plugins/sms-forwarder/forwarder.sh">
+</head>
+<body>
+  {{XS_STATECSS}}
+  <div class="xneed-{{XS_API}}">
+    <div class="card {{XS_BUSY}}">
+      <div class="xhead">
+        <span class="xstate r {{X_STATECLASS}}">{{X_STATE}}</span>
+        <span class="xbig">{{X_HEADLINE}}</span>
+        <span class="xsub">{{X_SUBLINE}}</span>
+      </div>
+      <div class="xline">推送通道<span class="r">{{X_CH_LBL}}</span></div>
+      <div class="xline">配置状态<span class="r">{{X_CFG_LBL}}</span></div>
+    </div>
+
+    <div class="card {{XS_BUSY}}">
+      <div class="title">快捷控制</div>
+      <div class="svc-grid">
+        <a href="{{X_TOGGLE_ACT}}" class="svc-btn svc-wide {{X_TOGGLE_CLS}}">{{X_TOGGLE_LBL}}</a>
+      </div>
+      <div class="svc-grid">
+        <a href="act:x:test" class="svc-btn">发送测试推送</a>
+        <a href="act:x:refresh" class="svc-btn">刷新状态</a>
+      </div>
+      <div class="xnote">在手机或电脑打开 <b>http://192.168.0.1:9092</b> 填入 Bark / 飞书 / 微信 / Telegram 推送地址</div>
+    </div>
+
+    <div class="card {{XS_BUSY}}">
+      <div class="title">最近推送记录</div>
+      <div class="svc-log">{{X_HIST}}</div>
+    </div>
+  </div>
+</body>
+</html>

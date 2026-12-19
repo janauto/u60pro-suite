@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <link rel="stylesheet" href="style.css">
+  <title>科学上网</title>
+  <meta name="devui-desc" content="住宅IP · 选前置节点 · 手动测延迟">
+  <meta name="devui-icon" content="梯">
+  <meta name="devui-tint" content="purple">
+  <meta name="devui-requires" content="/data/plugins/mihomo/ctl.sh">
+</head>
+<body>
+  {{XS_STATECSS}}
+  <div class="xneed-{{XS_API}}">
+    <div class="xtabs">
+      <a href="act:xv:main" class="xtab {{XS_VIEW:main}}">模式</a>
+      <a href="act:xv:nodes" class="xtab {{XS_VIEW:nodes}}">前置节点</a>
+    </div>
+
+    <!-- TAB 1: Mode & Status -->
+    <div class="xview {{XS_VIEW:main}}">
+      <div class="card {{XS_BUSY}}">
+        <div class="xhead">
+          <span class="xstate r {{X_STATECLASS}}">{{X_STATE}}</span>
+          <span class="xbig">{{X_HEADLINE}}</span>
+          <span class="xsub">{{X_SUBLINE}}</span>
+        </div>
+        <div class="xline">前置中转节点<span class="r ok">{{X_FRONT_NOW}}</span></div>
+        <div class="xline">内核内存 · 节点<span class="r">{{X_RSS}} · {{X_NODES}}</span></div>
+        <div class="xline">TUN 接管 · 住宅延迟<span class="r">{{X_TUN}} · {{X_RES_MS}}</span></div>
+        <div class="svc-grid svc-secondary">
+          <a href="act:xv:nodes" class="svc-btn svc-primary">选择前置节点 ›</a>
+          <a href="act:x:test" class="svc-btn">⚡ 手动测速</a>
+        </div>
+      </div>
+
+      <div class="card {{XS_BUSY}}">
+        <div class="title">一键切换模式</div>
+        <div class="svc-grid">
+          <a href="act:x:res" class="svc-btn svc-wide {{X_RES_CLS}}">定制静态住宅 IP（台湾）</a>
+        </div>
+        <div class="svc-grid">
+          <a href="act:x:air" class="svc-btn svc-wide {{X_AIR_CLS}}">前置机场直连翻墙</a>
+        </div>
+        <div class="svc-grid">
+          <a href="act:x:stop" class="svc-btn svc-wide {{X_OFF_CLS}}">关闭代理（纯直连 · 最省电）</a>
+        </div>
+        <div class="xnote">{{X_DESC}}</div>
+      </div>
+
+      <div class="card {{XS_BUSY}}">
+        <a href="act:x:auto" class="row">
+          <span class="lab">开机自动翻墙<span class="st">{{X_AUTO_DESC}}</span></span>
+          <span class="ctrl"><span class="sw {{X_AUTO_CLS}}"><span class="sw-track"></span><span class="kn"></span></span></span>
+        </a>
+        <div class="svc-grid svc-secondary">
+          <a href="act:x:subup" class="svc-btn">更新订阅</a>
+          <a href="act:x:refresh" class="svc-btn">刷新状态</a>
+        </div>
+        <div class="svc-log">{{XS_LOG}}</div>
+      </div>
+    </div>
+
+    <!-- TAB 2: Scrollable App-Style Node List (Right-Aligned Latency Pills, Zero Auto-Ping) -->
+    <div class="xview {{XS_VIEW:nodes}}">
+      <div class="card {{XS_BUSY}}">
+        <div class="title">前置节点列表<span class="r muted">{{X_TESTED_AT}}</span></div>
+        <div class="xnote">当前：<b>{{X_FRONT_DETAIL}}</b> · 上下滑动翻选，平时不自动测速省资源</div>
+        <div class="svc-grid svc-secondary">
+          <a href="act:x:test" class="svc-btn svc-primary">⚡ 一键测速</a>
+          <a href="act:x:pick:1" class="svc-btn">切回自动优选</a>
+        </div>
+        <div class="svc-log">{{XS_LOG}}</div>
+        <div class="nlist">{{X_NODES_HTML}}</div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
