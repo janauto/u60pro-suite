@@ -1606,7 +1606,7 @@ static const uint16_t *g_pad_fb;
 static void blur_pad(int x1, int y1, int x2, int y2, int cx1, int cy1, int cx2, int cy2)
 {
     const int F = 6;
-    if (g_wp_pad.empty()) return;
+    if (g_wp_bg_blur || g_wp_pad.empty()) return;
     if (g_pad_fb != g_fb || g_pad_k.size() != (size_t)g_w * g_h) {
         g_pad_k.assign((size_t)g_w * g_h, 0);
         g_pad_fb = g_fb;
